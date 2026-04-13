@@ -1,0 +1,8 @@
+package com.example.ProjetSpring.Controller;
+
+import org.springframework.web.bind.annotation.RestController;
+
+@RestController
+public class ExamenController {
+    
+}
