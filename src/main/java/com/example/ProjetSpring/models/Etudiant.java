@@ -1,8 +1,27 @@
 package com.example.ProjetSpring.models;
 
+import jakarta.persistence.Column;
+import jakarta.persistence.Table;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotEmpty;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 
 @Data
-public class Etudiant {
-    
+@EqualsAndHashCode(callSuper = true)
+@Table(name="Etudiant_TAB")
+public class Etudiant extends User {
+    @NotBlank
+    @Column(name="matricule")
+    private String matricule;
+    @NotBlank
+    @Column(name="groupe")
+    private String groupe;
+    @NotBlank
+    @Column(name="niveau")
+    @NotBlank
+    private String niveau;
+    @NotEmpty
+    @Column(name="filiere")
+    private String filiere;
 }
