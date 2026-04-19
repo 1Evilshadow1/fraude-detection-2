@@ -1,6 +1,7 @@
 package com.example.ProjetSpring.models;
 
 import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
@@ -8,6 +9,7 @@ import lombok.Data;
 import lombok.EqualsAndHashCode;
 
 @Data
+@Entity
 @EqualsAndHashCode(callSuper = true)
 @Table(name="Etudiant_TAB")
 public class Etudiant extends User {

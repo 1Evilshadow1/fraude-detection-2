@@ -20,6 +20,5 @@ public class Prof extends User{
     private List<String> matiere;
     @NotBlank
     @Column(name="Grade")
-    private String gradeAcademique;
-    
+    private String gradeAcademique;  
 }
