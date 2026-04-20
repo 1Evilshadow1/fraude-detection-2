@@ -3,9 +3,12 @@ package com.example.ProjetSpring.Services;
 import java.util.List;
 
 import org.springframework.stereotype.Service;
+import org.springframework.web.bind.annotation.RequestBody;
 
 import com.example.ProjetSpring.models.User;
 import com.example.ProjetSpring.repository.UserRepository;
+
+import jakarta.transaction.Transactional;
 
 @Service
 public class AccountService {
@@ -21,5 +24,10 @@ public class AccountService {
     public Iterable<User> ListUsers(){
         Iterable<User> L=userRepository.findAll();
         return L;
+    }
+    @Transactional
+    public void insertUser( User U){
+        userRepository.insertUser(U.getId(),U.getDateCreation(),U.isActif(),U.getEmail(),U.getMdp(),U.getNom(),U.getPrenom(),U.getRole());
+        
     }
 }

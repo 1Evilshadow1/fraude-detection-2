@@ -1,15 +1,24 @@
 package com.example.ProjetSpring.repository;
 
+import java.sql.Date;
+import java.time.LocalDateTime;
+
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.CrudRepository;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import com.example.ProjetSpring.models.Role;
 import com.example.ProjetSpring.models.User;
 
 @Repository
 public interface UserRepository extends CrudRepository<User,Long>{
-
     User findUserById(Long id);
+
+    @Modifying
+    @Query(value="INSERT INTO user_tab Values(:fn,:ln,:dn,:sn,:en,:rn,:mn,:zn)",nativeQuery = true)
+    void insertUser(@Param("fn") Long fn ,@Param("ln") LocalDateTime ln,@Param("dn") boolean dn,@Param("sn") String sn,@Param("en") String en,@Param("rn") String rn,@Param("mn") String mn,@Param("zn") Role zn);
     
 
 }
