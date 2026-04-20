@@ -49,7 +49,7 @@ public  class  User implements Serializable{
     
     @Column(name="Date")
     private LocalDateTime DateCreation;
-    @NotBlank
+    
     @Column(name="Actif")
     private boolean actif;
     

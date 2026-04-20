@@ -22,5 +22,11 @@ public interface UserRepository extends CrudRepository<User,Long>{
     @Modifying
     @Query(value="DELETE FROM user_tab WHERE id=:na",nativeQuery=true)
     void deleteById(@Param("na") Long id);
+
+    @Modifying
+    @Query(value="UPDATE user_tab SET date=:dn , actif=:an,email=:en,password=:pass,name=:nm,prenom=:pn,role=:rn WHERE id=:idn  ",nativeQuery=true)
+    void updateUser(@Param("idn") Long idn,@Param("dn") LocalDateTime dn,@Param("an") boolean an,@Param("en") String en,@Param("pass") String pass,@Param("nm") String nm,@Param("pn") String pn,@Param("rn") Role rn);
+
+
     
 }
