@@ -34,7 +34,7 @@ public  class  User implements Serializable{
     @Column(name="name")
     private String nom;
     @NotBlank
-    @Column(name="prename")
+    @Column(name="prenom")
     private String prenom;
     @Email
     @Column(name="email")

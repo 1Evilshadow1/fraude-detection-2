@@ -41,8 +41,23 @@ public class AccountController {
             return ResponseEntity.badRequest().body(U);
 
 
+        }  
+    }
+    @PostMapping("/deleteUser")
+    public ResponseEntity<?> DeleteUser(@RequestBody User U) {
+        try{
+            accountService.deleteUser(U.getId());
+            return ResponseEntity.status(HttpStatus.ACCEPTED).body(accountService.serviceAccount(U.getId()));
+
+
+        }catch(Exception e){
+            return ResponseEntity.badRequest().body(accountService.serviceAccount(U.getId()));
+
         }
         
+        
+        
     }
+    
     
 }

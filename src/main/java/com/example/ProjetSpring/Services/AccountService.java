@@ -27,7 +27,11 @@ public class AccountService {
     }
     @Transactional
     public void insertUser( User U){
-        userRepository.insertUser(U.getId(),U.getDateCreation(),U.isActif(),U.getEmail(),U.getMdp(),U.getNom(),U.getPrenom(),U.getRole());
-        
+        userRepository.insertUser(U.getId(),U.getDateCreation(),U.isActif(),U.getEmail(),U.getMdp(),U.getNom(),U.getPrenom(),U.getRole());  
+    }
+    
+    @Transactional
+    public void deleteUser(Long id ){
+        userRepository.deleteById(id);
     }
 }

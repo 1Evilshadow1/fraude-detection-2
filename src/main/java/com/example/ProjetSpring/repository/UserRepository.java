@@ -15,10 +15,12 @@ import com.example.ProjetSpring.models.User;
 @Repository
 public interface UserRepository extends CrudRepository<User,Long>{
     User findUserById(Long id);
-
     @Modifying
     @Query(value="INSERT INTO user_tab Values(:fn,:ln,:dn,:sn,:en,:rn,:mn,:zn)",nativeQuery = true)
     void insertUser(@Param("fn") Long fn ,@Param("ln") LocalDateTime ln,@Param("dn") boolean dn,@Param("sn") String sn,@Param("en") String en,@Param("rn") String rn,@Param("mn") String mn,@Param("zn") Role zn);
-    
 
+    @Modifying
+    @Query(value="DELETE FROM user_tab WHERE id=:na",nativeQuery=true)
+    void deleteById(@Param("na") Long id);
+    
 }
