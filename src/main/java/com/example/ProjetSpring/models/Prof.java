@@ -7,13 +7,16 @@ import jakarta.persistence.Table;
 import jakarta.validation.constraints.NotBlank;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
+
+import java.io.Serializable;
 import java.util.*;
+
 
 @Entity
 @Data
 @EqualsAndHashCode(callSuper = true)
 @Table(name="Professeur_TAB")
-public class Prof extends User{
+public class Prof extends User {
     @NotBlank
     @Column(name="Departement")
     private String departement;

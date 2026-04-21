@@ -20,6 +20,7 @@ public class ProfService {
     p2.setActif(P.isActif());
     p2.setEmail(P.getEmail());
     p2.setNom(P.getNom());
+    p2.setId(P.getId());
     p2.setPrenom(P.getPrenom());
     p2.setMdp(P.getMdp());
     p2.setDateCreation(P.getDateCreation());

@@ -27,7 +27,6 @@ import jakarta.validation.constraints.NotNull;
 public  class  User implements Serializable{
     @Id
     @Column(name="id")
-    @GeneratedValue(strategy =GenerationType.TABLE)
     private Long id;
 
     @NotBlank
