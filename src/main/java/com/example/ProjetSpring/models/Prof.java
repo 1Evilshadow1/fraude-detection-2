@@ -2,6 +2,7 @@ package com.example.ProjetSpring.models;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 import jakarta.validation.constraints.NotBlank;
 import lombok.Data;
@@ -16,9 +17,12 @@ public class Prof extends User{
     @NotBlank
     @Column(name="Departement")
     private String departement;
-    @Column(name="Matiere")
-    private List<String> matiere;
     @NotBlank
     @Column(name="Grade")
-    private String gradeAcademique;  
+    private String gradeAcademique; 
+    @Column(name="Matiere")
+    @OneToMany(mappedBy = "p1")
+    private List<Mat> lMat;
+    
+    
 }
