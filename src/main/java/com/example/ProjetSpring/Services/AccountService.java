@@ -1,10 +1,7 @@
 package com.example.ProjetSpring.Services;
 
-import java.util.List;
 
 import org.springframework.stereotype.Service;
-import org.springframework.web.bind.annotation.RequestBody;
-
 import com.example.ProjetSpring.models.User;
 import com.example.ProjetSpring.repository.UserRepository;
 
