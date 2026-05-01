@@ -10,6 +10,8 @@ import lombok.EqualsAndHashCode;
 
 import java.util.*;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+
 
 @Entity
 @Data
@@ -26,8 +28,8 @@ public class Prof extends User {
     @OneToMany(mappedBy = "p1")
     private List<Mat> lMat;
 
-
-    @OneToMany
+   
+    @OneToMany(mappedBy = "professeur")
     private List<Examen> ex;
     
     

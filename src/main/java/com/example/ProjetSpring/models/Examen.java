@@ -40,7 +40,7 @@ public class Examen {
     @Enumerated(EnumType.STRING)
     private StatutExamen statut = StatutExamen.BROUILLON;
 
-
+    @JsonIgnore
     @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "professeur_id")
     private Prof professeur;
