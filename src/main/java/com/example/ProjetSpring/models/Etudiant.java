@@ -1,7 +1,10 @@
 package com.example.ProjetSpring.models;
 
+import java.util.List;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
@@ -26,4 +29,7 @@ public class Etudiant extends User {
     @NotEmpty
     @Column(name="filiere")
     private String filiere;
+
+    @OneToMany(mappedBy = "etudiant")
+    private List<Copie> copie;
 }

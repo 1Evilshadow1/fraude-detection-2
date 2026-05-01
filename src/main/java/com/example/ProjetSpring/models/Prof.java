@@ -8,7 +8,6 @@ import jakarta.validation.constraints.NotBlank;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 
-import java.io.Serializable;
 import java.util.*;
 
 
@@ -26,6 +25,10 @@ public class Prof extends User {
     @Column(name="Matiere")
     @OneToMany(mappedBy = "p1")
     private List<Mat> lMat;
+
+
+    @OneToMany
+    private List<Examen> ex;
     
     
 }
