@@ -1,6 +1,7 @@
 package com.example.ProjetSpring.Services;
 
 import com.example.ProjetSpring.models.*;
+import com.example.ProjetSpring.repository.CopieRepository;
 import com.example.ProjetSpring.repository.ExamenRepository;
 import com.example.ProjetSpring.repository.ProfRepository;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -8,8 +9,6 @@ import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
 import java.util.List;
-
-import javax.management.RuntimeErrorException;
 
 @Service
 public class ExamenService {
@@ -19,6 +18,9 @@ public class ExamenService {
 
     @Autowired
     private ProfRepository profRepository;
+
+    @Autowired
+    private CopieRepository copieRepository;
 
     public Examen creerExamen(String titre, String description, String matiere,
                                String dateExamen, int dureeMinutes, Long professeurId) {
@@ -42,25 +44,20 @@ public class ExamenService {
         return examenRepository.findAll();
     }
 
-     // RECUPERER UN EXAMEN PAR ID
     public Examen getExamenById(Long id) {
         return examenRepository.findById(id)
-            .orElse(null);
+            .orElseThrow(() -> new RuntimeException("Examen introuvable : " + id));
     }
 
-    // RECUPERER LES EXAMENS D UN PROFESSEUR
     public List<Examen> getExamensByProfesseur(Long profId) {
-        profRepository.findById(profId)
-            .orElse(null);
         return examenRepository.findByProfesseurId(profId);
     }
 
-    // MODIFIER UN EXAMEN
     public Examen modifierExamen(Long id, String titre, String description,
                                   String matiere, String dateExamen, int dureeMinutes) {
 
         Examen examen = examenRepository.findById(id)
-            .orElse(null);
+            .orElseThrow(() -> new RuntimeException("Examen introuvable : " + id));
 
         if (titre != null && !titre.isEmpty())          examen.setTitre(titre);
         if (description != null)                         examen.setDescription(description);
@@ -71,26 +68,21 @@ public class ExamenService {
         return examenRepository.save(examen);
     }
 
-    // CHANGER LE STATUT
     public Examen changerStatut(Long id, StatutExamen statut) {
         Examen examen = examenRepository.findById(id)
-            .orElse(null);
+            .orElseThrow(() -> new RuntimeException("Examen introuvable : " + id));
         examen.setStatut(statut);
         return examenRepository.save(examen);
     }
 
-    // SUPPRIMER UN EXAMEN
     public void supprimerExamen(Long id) {
         if (!examenRepository.existsById(id)) {
-            throw new RuntimeErrorException(null);
+            throw new RuntimeException("Examen introuvable : " + id);
         }
         examenRepository.deleteById(id);
     }
 
-    // RECUPERER LES COPIES D UN EXAMEN
     public List<Copie> getCopiesExamen(Long id) {
-        Examen examen = examenRepository.findById(id)
-            .orElse(null);
-        return examen.getCopies();
+        return copieRepository.findByExamenId(id);
     }
 }

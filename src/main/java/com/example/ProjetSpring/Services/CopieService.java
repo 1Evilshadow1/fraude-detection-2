@@ -23,40 +23,36 @@ public class CopieService {
     @Autowired
     private EtudiantRepository etudiantRepository;
 
-    // Déposer une copie
     public Copie deposerCopie(Long etudiantId, Long examenId, String contenu, String cheminFichier) {
         Examen examen = examenRepository.findById(examenId)
-                .orElse(null);
-        
+                .orElseThrow(() -> new RuntimeException("Examen introuvable : " + examenId));
+
         Etudiant etudiant = etudiantRepository.findById(etudiantId)
-                .orElse(null);
+                .orElseThrow(() -> new RuntimeException("Etudiant introuvable : " + etudiantId));
 
         Copie copie = new Copie();
         copie.setExamen(examen);
         copie.setEtudiant(etudiant);
         copie.setContenu(contenu);
         copie.setCheminFichier(cheminFichier);
-        
+
         return copieRepository.save(copie);
     }
 
-    // Noter une copie
     public Copie noterCopie(Long copieId, Double note) {
         Copie copie = copieRepository.findById(copieId)
-                .orElse(null);
-        
+                .orElseThrow(() -> new RuntimeException("Copie introuvable : " + copieId));
+
         copie.setNote(note);
         return copieRepository.save(copie);
     }
 
-    // Récupérer toutes les copies d'un examen
     public List<Copie> getCopiesByExamen(Long examenId) {
         return copieRepository.findByExamenId(examenId);
     }
 
-    // Récupérer une copie par ID
     public Copie getCopieById(Long id) {
         return copieRepository.findById(id)
-                .orElse(null);
+                .orElseThrow(() -> new RuntimeException("Copie introuvable : " + id));
     }
 }

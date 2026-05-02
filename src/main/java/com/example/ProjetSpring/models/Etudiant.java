@@ -2,6 +2,7 @@ package com.example.ProjetSpring.models;
 
 import java.util.List;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.OneToMany;
@@ -30,6 +31,7 @@ public class Etudiant extends User {
     @Column(name="filiere")
     private String filiere;
 
+    @JsonIgnore
     @OneToMany(mappedBy = "etudiant")
     private List<Copie> copie;
 }

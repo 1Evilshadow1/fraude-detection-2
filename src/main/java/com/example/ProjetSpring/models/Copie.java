@@ -1,5 +1,6 @@
 package com.example.ProjetSpring.models;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
 import java.time.LocalDateTime;
@@ -27,11 +28,13 @@ public class Copie {
     @NotNull(message = "L'examen est obligatoire")
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "examen_id", nullable = false)
+    @JsonIgnoreProperties({"copies", "professeur"})
     private Examen examen;
 
     @NotNull(message = "L'etudiant est obligatoire")
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "etudiant_id", nullable = false)
+    @JsonIgnoreProperties({"copie", "mdp"})
     private Etudiant etudiant;
 
     public Copie() {
