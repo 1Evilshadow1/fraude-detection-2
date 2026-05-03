@@ -64,7 +64,7 @@ FRAUD_LEVELS = {
 # ── Helpers (repris de text_extractor.py) ────────────────────────────────────
 
 def get_client() -> OpenAI:
-    key = os.environ.get("OPENROUTER_API_KEY", "").strip()
+    key ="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"
     if not key:
         raise RuntimeError("OPENROUTER_API_KEY manquant dans les variables d'environnement")
     return OpenAI(api_key=key, base_url=OPENROUTER_BASE_URL)

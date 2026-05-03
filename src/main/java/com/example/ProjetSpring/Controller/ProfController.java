@@ -43,7 +43,21 @@ public class ProfController {
             return ResponseEntity.badRequest().body(e.getMessage());
         }
     }
+    @GetMapping("/allProf")
+    public ResponseEntity<?> getAllProf(){
+        try{
+            Iterable<Prof> L=profService.findallIterable();
+            return ResponseEntity.ok().body(L);
+
+        }catch(RuntimeException e){
+            return ResponseEntity.badRequest().body(e.getMessage());
+        }
+    }
+
     
+    
+
+
     
 
     

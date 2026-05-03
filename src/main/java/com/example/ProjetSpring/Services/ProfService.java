@@ -34,4 +34,8 @@ public class ProfService {
    public Prof findProf(Long id ){
       return profRepository.findProfById(id);
    }
+
+   public Iterable<Prof> findallIterable(){
+      return profRepository.findAll();
+   }
 }
