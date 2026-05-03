@@ -5,6 +5,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.example.ProjetSpring.Services.ProfService;
 import com.example.ProjetSpring.models.Prof;
 
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -48,6 +49,18 @@ public class ProfController {
         try{
             Iterable<Prof> L=profService.findallIterable();
             return ResponseEntity.ok().body(L);
+
+        }catch(RuntimeException e){
+            return ResponseEntity.badRequest().body(e.getMessage());
+        }
+    }
+    
+    @Modifying
+    @GetMapping("/deleteProf/{id}")
+    public ResponseEntity<?> deleteProf(@PathVariable Long id ){
+        try{
+            int  P = profService.deleteProf(id);
+            return ResponseEntity.ok().body(P);
 
         }catch(RuntimeException e){
             return ResponseEntity.badRequest().body(e.getMessage());

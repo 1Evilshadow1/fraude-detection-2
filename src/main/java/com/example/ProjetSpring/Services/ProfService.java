@@ -38,4 +38,9 @@ public class ProfService {
    public Iterable<Prof> findallIterable(){
       return profRepository.findAll();
    }
+   
+   @Transactional
+   public int  deleteProf(Long id){
+      return profRepository.deleteProf(id);
+   }
 }

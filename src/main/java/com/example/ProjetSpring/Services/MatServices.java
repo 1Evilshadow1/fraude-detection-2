@@ -32,4 +32,12 @@ public class MatServices {
         matRepository.save(m2);
     }
     
+    public Iterable<Mat> findallMat(){
+        return matRepository.findAllMat();
+    }
+
+    @Transactional
+    public int DeleteMat(Long id){
+        return matRepository.DeletMat(id);
+    }
 }
