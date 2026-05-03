@@ -20,14 +20,22 @@ public class CopieController {
 
     // POST /api/copies — Déposer une copie
     @PostMapping
-    public ResponseEntity<Copie> deposerCopie(@RequestBody Map<String, Object> body) {
-        Long etudiantId = Long.parseLong(body.get("etudiantId").toString());
-        Long examenId = Long.parseLong(body.get("examenId").toString());
-        String contenu = (String) body.get("contenu");
-        String cheminFichier = (String) body.get("cheminFichier");
+    public ResponseEntity<?> deposerCopie(@RequestBody Map<String, Object> body) {
+        if (body.get("etudiantId") == null || body.get("examenId") == null) {
+            return ResponseEntity.badRequest().body(Map.of("error", "etudiantId et examenId sont obligatoires"));
+        }
 
-        Copie copie = copieService.deposerCopie(etudiantId, examenId, contenu, cheminFichier);
-        return ResponseEntity.status(HttpStatus.CREATED).body(copie);
+        try {
+            Long etudiantId = Long.parseLong(body.get("etudiantId").toString());
+            Long examenId = Long.parseLong(body.get("examenId").toString());
+            String contenu = (String) body.get("contenu");
+            String cheminFichier = (String) body.get("cheminFichier");
+
+            Copie copie = copieService.deposerCopie(etudiantId, examenId, contenu, cheminFichier);
+            return ResponseEntity.status(HttpStatus.CREATED).body(copie);
+        } catch (RuntimeException e) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("error", e.getMessage()));
+        }
     }
 
     // PATCH /api/copies/{id}/note — Noter une copie

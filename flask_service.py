@@ -110,56 +110,68 @@ def extract_docx_text(path: Path) -> str:
 def extract_text(nom: str, chemin: str, contenu: str, client: OpenAI) -> str:
     """
     Extrait le texte d'une copie.
-    Priorité : contenu déjà extrait par Spring → fichier sur disque → erreur
+    Priorité : fichier sur disque → contenu fourni par Spring → vide
     """
-    # Si Spring a déjà fourni le contenu texte, on l'utilise directement
+    if chemin:
+        path = Path(chemin)
+        if path.exists():
+            ext = path.suffix.lower()
+
+            if ext == ".docx":
+                text = extract_docx_text(path)
+                if text.strip():
+                    return text
+
+            elif ext == ".pdf":
+                prompt = (
+                    "This is a student's exam answer sheet. "
+                    "Extract ALL the written text exactly as it appears — "
+                    "including every answer, sentence, and word. "
+                    "Preserve the order. Do not summarize. Output raw text only."
+                )
+                pages = pdf_to_images_b64(path)
+                all_text = []
+                for img_b64, mime in pages:
+                    resp = client.chat.completions.create(
+                        model=VISION_MODEL,
+                        messages=[{"role": "user", "content": [
+                            {"type": "image_url", "image_url": {"url": f"data:{mime};base64,{img_b64}"}},
+                            {"type": "text", "text": prompt}
+                        ]}]
+                    )
+                    all_text.append(resp.choices[0].message.content)
+                text = "\n\n".join(all_text)
+                if text.strip():
+                    return text
+
+            elif ext in (".jpg", ".jpeg", ".png", ".gif", ".webp"):
+                prompt = (
+                    "This is a student's exam answer sheet. "
+                    "Extract ALL the written text exactly as it appears — "
+                    "including every answer, sentence, and word. "
+                    "Preserve the order. Do not summarize. Output raw text only."
+                )
+                img_b64, mime = image_to_base64(path)
+                resp = client.chat.completions.create(
+                    model=VISION_MODEL,
+                    messages=[{"role": "user", "content": [
+                        {"type": "image_url", "image_url": {"url": f"data:{mime};base64,{img_b64}"}},
+                        {"type": "text", "text": prompt}
+                    ]}]
+                )
+                text = resp.choices[0].message.content
+                if text.strip():
+                    return text
+
+            else:
+                app.logger.warning(f"Extension non supportée : {ext} pour {chemin}")
+        else:
+            app.logger.warning(f"Fichier introuvable : {chemin}")
+
     if contenu and contenu.strip():
         return contenu.strip()
 
-    if not chemin:
-        return ""
-
-    path = Path(chemin)
-    if not path.exists():
-        app.logger.warning(f"Fichier introuvable : {chemin}")
-        return ""
-
-    ext = path.suffix.lower()
-
-    if ext == ".docx":
-        return extract_docx_text(path)
-
-    prompt = (
-        "This is a student's exam answer sheet. "
-        "Extract ALL the written text exactly as it appears — "
-        "including every answer, sentence, and word. "
-        "Preserve the order. Do not summarize. Output raw text only."
-    )
-
-    if ext == ".pdf":
-        pages = pdf_to_images_b64(path)
-        all_text = []
-        for img_b64, mime in pages:
-            resp = client.chat.completions.create(
-                model=VISION_MODEL,
-                messages=[{"role": "user", "content": [
-                    {"type": "image_url", "image_url": {"url": f"data:{mime};base64,{img_b64}"}},
-                    {"type": "text", "text": prompt}
-                ]}]
-            )
-            all_text.append(resp.choices[0].message.content)
-        return "\n\n".join(all_text)
-
-    else:  # image
-        img_b64, mime = image_to_base64(path)
-        resp = client.chat.completions.create(
-            model=VISION_MODEL,
-            messages=[{"role": "user", "content": [
-                {"type": "image_url", "image_url": {"url": f"data:{mime};base64,{img_b64}"}},
-                {"type": "text", "text": prompt}
-            ]}]
-        )
-        return resp.choices[0].message.content
+    return ""
 
 
 def compare_pair(nom_a: str, texte_a: str, copie_a_id: str,
