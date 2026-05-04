@@ -194,23 +194,23 @@ def compare_pair(nom_a: str, texte_a: str, copie_a_id: str,
                  client: OpenAI) -> dict:
     """Compare deux copies et retourne un dict de résultats."""
 
-    prompt = f"""You are an academic fraud detection expert.
+    prompt = f"""Tu es un expert en détection de fraude académique.
 
-Below are the extracted answers from two student exams. Analyze them carefully and determine the probability that one student copied from the other.
+Voici les réponses extraites de deux examens d'étudiants. Analyse-les attentivement et détermine la probabilité que l'un ait copié sur l'autre.
 
-=== {nom_a}'s Exam ===
+=== Examen de {nom_a} ===
 {texte_a[:3000]}
 
-=== {nom_b}'s Exam ===
+=== Examen de {nom_b} ===
 {texte_b[:3000]}
 
-Respond ONLY with a valid JSON object in this exact format (no markdown, no explanation outside the JSON):
+Réponds UNIQUEMENT avec un objet JSON valide dans ce format exact (pas de markdown, pas d'explication en dehors du JSON). Tous les textes doivent être en français :
 {{
-  "similarity_score": <integer 0-100>,
-  "fraud_indicators": ["<example>", "<example>"],
-  "unique_differences": ["<difference>", "<difference>"],
-  "verdict": "<one paragraph conclusion>",
-  "most_suspicious_sections": "<matching text or 'None'>"
+  "similarity_score": <entier 0-100>,
+  "fraud_indicators": ["<exemple>", "<exemple>"],
+  "unique_differences": ["<différence>", "<différence>"],
+  "verdict": "<un paragraphe de conclusion en français>",
+  "most_suspicious_sections": "<texte suspect correspondant ou 'Aucun'>"
 }}"""
 
     resp = client.chat.completions.create(

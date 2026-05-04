@@ -203,29 +203,29 @@ def extract_text_from_file(name: str, path: Path, client: OpenAI) -> str:
 def compare_exams(name_a: str, text_a: str, name_b: str, text_b: str, client: OpenAI) -> dict:
     print(f"\n  🔍 Comparing {name_a} vs {name_b}...")
 
-    prompt = f"""You are an academic fraud detection expert.
+    prompt = f"""Tu es un expert en détection de fraude académique.
 
-Below are the extracted answers from two student exams. Analyze them carefully and determine the probability that one student copied from the other.
+Voici les réponses extraites de deux examens d'étudiants. Analyse-les attentivement et détermine la probabilité que l'un ait copié sur l'autre.
 
-=== {name_a}'s Exam ===
+=== Examen de {name_a} ===
 {text_a[:3000]}
 
-=== {name_b}'s Exam ===
+=== Examen de {name_b} ===
 {text_b[:3000]}
 
-Respond ONLY with a valid JSON object in this exact format (no markdown, no explanation outside the JSON):
+Réponds UNIQUEMENT avec un objet JSON valide dans ce format exact (pas de markdown, pas d'explication en dehors du JSON). Tous les textes doivent être en français :
 {{
-  "similarity_score": <integer 0-100>,
+  "similarity_score": <entier 0-100>,
   "fraud_indicators": [
-    "<specific example of suspicious similarity>",
-    "<another example if any>"
+    "<exemple spécifique de similarité suspecte>",
+    "<autre exemple si applicable>"
   ],
   "unique_differences": [
-    "<a key difference that suggests independent work>",
-    "<another difference if any>"
+    "<différence clé suggérant un travail indépendant>",
+    "<autre différence si applicable>"
   ],
-  "verdict": "<one paragraph explaining your conclusion>",
-  "most_suspicious_sections": "<quote the most suspicious matching text if found, or 'None'>"
+  "verdict": "<un paragraphe de conclusion en français>",
+  "most_suspicious_sections": "<citer le texte suspect correspondant ou 'Aucun'>"
 }}"""
 
     resp = client.chat.completions.create(
