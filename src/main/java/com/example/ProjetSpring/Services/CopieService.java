@@ -27,8 +27,10 @@ public class CopieService {
         Examen examen = examenRepository.findById(examenId)
                 .orElseThrow(() -> new RuntimeException("Examen introuvable : " + examenId));
 
-        Etudiant etudiant = etudiantRepository.findById(etudiantId)
-                .orElseThrow(() -> new RuntimeException("Etudiant introuvable : " + etudiantId));
+        Etudiant etudiant = etudiantRepository.findEtudiantById(etudiantId);
+        if (etudiant == null) {
+            throw new RuntimeException("Etudiant introuvable : " + etudiantId);
+        }
 
         Copie copie = new Copie();
         copie.setExamen(examen);

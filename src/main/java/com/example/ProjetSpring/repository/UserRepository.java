@@ -1,6 +1,7 @@
 package com.example.ProjetSpring.repository;
 
 import java.time.LocalDateTime;
+import java.util.Optional;
 
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
@@ -14,6 +15,7 @@ import com.example.ProjetSpring.models.User;
 @Repository
 public interface UserRepository extends CrudRepository<User,Long>{
     User findUserById(Long id);
+    Optional<User> findByEmail(String email);
     @Modifying
     @Query(value="INSERT INTO user_tab Values(:fn,:ln,:dn,:sn,:en,:rn,:mn,:zn)",nativeQuery = true)
     void insertUser(@Param("fn") Long fn ,@Param("ln") LocalDateTime ln,@Param("dn") boolean dn,@Param("sn") String sn,@Param("en") String en,@Param("rn") String rn,@Param("mn") String mn,@Param("zn") Role zn);

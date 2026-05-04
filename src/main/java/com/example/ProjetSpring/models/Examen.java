@@ -43,7 +43,7 @@ public class Examen {
     private StatutExamen statut = StatutExamen.BROUILLON;
 
     @JsonIgnore
-    @ManyToOne(fetch = FetchType.EAGER)
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "professeur_id")
     private Prof professeur;
    

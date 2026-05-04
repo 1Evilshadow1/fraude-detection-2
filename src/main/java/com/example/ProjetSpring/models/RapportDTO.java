@@ -15,6 +15,7 @@ public class RapportDTO {
     private int nombreCopiesAnalysees;
     private int nombrePairesComparees;
     private int nombrePairesArisque;          // score >= 70
+    private int similariteMaximale;
     private List<ResultatPaireDTO> resultats;
 
     public RapportDTO() {
@@ -40,6 +41,9 @@ public class RapportDTO {
 
     public int getNombrePairesArisque() { return nombrePairesArisque; }
     public void setNombrePairesArisque(int nombrePairesArisque) { this.nombrePairesArisque = nombrePairesArisque; }
+
+    public int getSimilariteMaximale() { return similariteMaximale; }
+    public void setSimilariteMaximale(int similariteMaximale) { this.similariteMaximale = similariteMaximale; }
 
     public List<ResultatPaireDTO> getResultats() { return resultats; }
     public void setResultats(List<ResultatPaireDTO> resultats) { this.resultats = resultats; }

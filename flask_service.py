@@ -336,6 +336,8 @@ def analyser():
         app.logger.info(f"  {noms[id_a]} vs {noms[id_b]} → {res.get('similarity_score')}%")
 
     # ── Réponse finale ────────────────────────────────────────────────────────
+    max_score = max((r.get("similarity_score", 0) for r in resultats), default=0)
+
     rapport = {
         "examenId":              examen_id,
         "titreExamen":           examen_titre,
@@ -343,6 +345,7 @@ def analyser():
         "nombreCopiesAnalysees": len(copies_raw),
         "nombrePairesComparees": len(paires),
         "nombrePairesArisque":   nb_a_risque,
+        "similariteMaximale":    max_score,
         "resultats":             resultats
     }
 
