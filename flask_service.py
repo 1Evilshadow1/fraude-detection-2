@@ -16,6 +16,7 @@ Endpoint :
 """
 
 import os
+import re
 import sys
 import json
 import base64
@@ -107,13 +108,27 @@ def extract_docx_text(path: Path) -> str:
     return "\n".join(lines)
 
 
+def normalize_path(chemin: str) -> Path:
+    """
+    Normalise un chemin pour qu'il fonctionne quel que soit l'OS d'origine.
+    Gère les chemins Windows (C:\\Users\\...) reçus sur Linux et vice-versa.
+    """
+    chemin = chemin.strip()
+    chemin = chemin.replace("\\", "/")
+    # Strip Windows drive letter (e.g. "C:/") when running on Linux
+    if os.name != "nt" and re.match(r'^[A-Za-z]:/', chemin):
+        chemin = chemin[2:]
+    return Path(os.path.normpath(chemin))
+
+
 def extract_text(nom: str, chemin: str, contenu: str, client: OpenAI) -> str:
     """
     Extrait le texte d'une copie.
     Priorité : fichier sur disque → contenu fourni par Spring → vide
     """
     if chemin:
-        path = Path(chemin)
+        path = normalize_path(chemin)
+        app.logger.info(f"Chemin reçu: '{chemin}' → normalisé: '{path}'")
         if path.exists():
             ext = path.suffix.lower()
 

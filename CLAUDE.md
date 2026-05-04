@@ -34,12 +34,13 @@ python flask_service.py
 
 **Two-service design:** Spring Boot is the main API and persistence layer. When fraud analysis is triggered (`POST /api/analyses/examen/{id}`), `AnalyseService` loads exam copies from MySQL, sends them to the Flask microservice at `POST /analyser`, receives similarity scores, and persists the report.
 
-**Flask microservice (`flask_service.py`):** Extracts text from exam files (PDF via PyMuPDF vision, DOCX via python-docx, images via OpenRouter vision API), then compares all pairs using an LLM prompt that returns a JSON similarity report. `text_extractor.py` is a standalone CLI version of the same logic.
+**Flask microservice (`flask_service.py`):** Extracts text from exam files (PDF via PyMuPDF vision, DOCX via python-docx, images via OpenRouter vision API), then compares all pairs using an LLM prompt that returns a JSON similarity report. `text_extractor.py` is a standalone CLI version of the same logic. **Extraction priority:** file on disk first (`cheminFichier`), then `contenu` field as fallback — this ensures the full document content is always used when a file is available.
 
 **Data flow for fraud detection:**
-1. Spring loads `Copie` entities (with file paths or pre-extracted text) for a given `Examen`
+1. Spring loads `Copie` entities (with file paths and/or pre-extracted text) for a given `Examen`
 2. Sends to Flask `/analyser` as JSON (copie_id, student name, file path, optional content)
-3. Flask extracts text, does pairwise LLM comparison, returns `RapportDTO`-shaped JSON
+3. Flask reads the file from disk if available (DOCX/PDF/image), falls back to `contenu` text
+4. Pairwise LLM comparison, returns `RapportDTO`-shaped JSON
 4. Spring persists results as `Rapport` entity with raw JSON in `resultats_json` (LONGTEXT)
 
 **Rapport lifecycle:** statut transitions through `EN_COURS` → `TERMINE` | `ERREUR`
@@ -49,6 +50,10 @@ python flask_service.py
 - `POST /api/analyses/examen/{examenId}` — trigger fraud analysis
 - `GET /api/analyses/examen/{examenId}` — list all reports for an exam
 - `GET /api/analyses/examen/{examenId}/dernier` — latest report
+- `POST /api/copies` — submit a student copy (with validation, returns 400/404 on bad input)
+- `GET /api/copies/examen/{examenId}` — list copies for an exam
+- `PATCH /api/copies/{id}/note?note=X` — grade a copy
+- `GET /api/etudiants/{id}` — get student by ID
 - Flask: `POST /analyser`, `GET /health`
 
 ## Domain Model

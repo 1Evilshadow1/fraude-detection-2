@@ -79,7 +79,7 @@ public class AnalyseService {
                 entry.put("copie_id",    String.valueOf(c.getId()));
                 entry.put("etudiant_id", String.valueOf(c.getEtudiant().getId()));
                 entry.put("nom",         c.getEtudiant().getNom() + " " + c.getEtudiant().getPrenom());
-                entry.put("chemin",      c.getCheminFichier());   // chemin absolu sur le serveur
+                entry.put("chemin",      c.getCheminFichier() != null ? c.getCheminFichier().replace("\\", "/") : "");
                 entry.put("contenu",     c.getContenu() != null ? c.getContenu() : "");
                 copiesPayload.add(entry);
             }
