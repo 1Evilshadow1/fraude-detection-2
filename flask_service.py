@@ -1,19 +1,4 @@
 #!/usr/bin/env python3
-"""
-🤖 Microservice IA — Détection de Fraude
-=========================================
-Flask API qui expose la logique de text_extractor.py
-via un endpoint REST consommé par Spring Boot.
-
-Démarrage :
-  pip install flask openai pymupdf python-docx
-  export OPENROUTER_API_KEY=sk-...
-  python flask_service.py
-
-Endpoint :
-  POST /analyser   → reçoit les copies, retourne le rapport JSON
-  GET  /health     → vérification que le service tourne
-"""
 
 import os
 import re
@@ -51,21 +36,21 @@ except ImportError:
 app = Flask(__name__)
 
 OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1"
-VISION_MODEL        = "openrouter/free"
-TEXT_MODEL          = "openrouter/free"
+VISION_MODEL        = "nvidia/nemotron-nano-12b-v2-vl:free"
+TEXT_MODEL          = "nvidia/nemotron-nano-12b-v2-vl:free"
 
 FRAUD_LEVELS = {
-    (0,  30):  "🟢 Very Low",
-    (30, 55):  "🟡 Low",
-    (55, 70):  "🟠 Moderate",
-    (70, 85):  "🔴 High",
-    (85, 101): "🚨 Very High",
+    (0,  30):  "🟢 Très faible",
+    (30, 55):  "🟡 Faible",
+    (55, 70):  "🟠 Modérée",
+    (70, 85):  "🔴 Élevée",
+    (85, 101): "🚨 Très élevée",
 }
 
-# ── Helpers (repris de text_extractor.py) ────────────────────────────────────
+# ── fonctions utilitaires (repris de text_extractor.py) ────────────────────────────────────
 
 def get_client() -> OpenAI:
-    key ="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"
+    key ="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"
     if not key:
         raise RuntimeError("OPENROUTER_API_KEY manquant dans les variables d'environnement")
     return OpenAI(api_key=key, base_url=OPENROUTER_BASE_URL)
@@ -75,7 +60,7 @@ def fraud_label(score: int) -> str:
     for (lo, hi), label in FRAUD_LEVELS.items():
         if lo <= score < hi:
             return label
-    return "❓ Unknown"
+    return "Inconnu"
 
 
 def image_to_base64(path: Path) -> tuple[str, str]:
@@ -108,24 +93,16 @@ def extract_docx_text(path: Path) -> str:
     return "\n".join(lines)
 
 
-def normalize_path(chemin: str) -> Path:
-    """
-    Normalise un chemin pour qu'il fonctionne quel que soit l'OS d'origine.
-    Gère les chemins Windows (C:\\Users\\...) reçus sur Linux et vice-versa.
-    """
+def normalize_path(chemin: str) -> Path:        # cette fonction gère les chemins Windows reçus sur Linux et vice-versa
     chemin = chemin.strip()
     chemin = chemin.replace("\\", "/")
-    # Strip Windows drive letter (e.g. "C:/") when running on Linux
+    # supprimer le drive letter Windows s'il est présent sur un système Unix (ex: "C:/uploads/copie1.pdf" → "/uploads/copie1.pdf")
     if os.name != "nt" and re.match(r'^[A-Za-z]:/', chemin):
         chemin = chemin[2:]
     return Path(os.path.normpath(chemin))
 
 
-def extract_text(nom: str, chemin: str, contenu: str, client: OpenAI) -> str:
-    """
-    Extrait le texte d'une copie.
-    Priorité : fichier sur disque → contenu fourni par Spring → vide
-    """
+def extract_text(nom: str, chemin: str, contenu: str, client: OpenAI) -> str:  #
     if chemin:
         path = normalize_path(chemin)
         app.logger.info(f"Chemin reçu: '{chemin}' → normalisé: '{path}'")
@@ -139,10 +116,10 @@ def extract_text(nom: str, chemin: str, contenu: str, client: OpenAI) -> str:
 
             elif ext == ".pdf":
                 prompt = (
-                    "This is a student's exam answer sheet. "
-                    "Extract ALL the written text exactly as it appears — "
-                    "including every answer, sentence, and word. "
-                    "Preserve the order. Do not summarize. Output raw text only."
+                    "Ceci est une copie de réponses d’un étudiant à un examen. "
+                    "Extrayez TOUT le texte écrit exactement tel qu’il apparaît  "
+                    "y compris chaque réponse, phrase et mot. "
+                    "Conservez l’ordre. Ne faites aucun résumé. Renvoyez uniquement le texte brut."
                 )
                 pages = pdf_to_images_b64(path)
                 all_text = []
@@ -161,10 +138,10 @@ def extract_text(nom: str, chemin: str, contenu: str, client: OpenAI) -> str:
 
             elif ext in (".jpg", ".jpeg", ".png", ".gif", ".webp"):
                 prompt = (
-                    "This is a student's exam answer sheet. "
-                    "Extract ALL the written text exactly as it appears — "
-                    "including every answer, sentence, and word. "
-                    "Preserve the order. Do not summarize. Output raw text only."
+                    "Ceci est une copie de réponses d’un étudiant à un examen. "
+                    "Extrayez TOUT le texte écrit exactement tel qu’il apparaît — "
+                    "y compris chaque réponse, phrase et mot. "
+                    "Conservez l’ordre. Ne faites aucun résumé. Renvoyez uniquement le texte brut."
                 )
                 img_b64, mime = image_to_base64(path)
                 resp = client.chat.completions.create(
@@ -188,11 +165,8 @@ def extract_text(nom: str, chemin: str, contenu: str, client: OpenAI) -> str:
 
     return ""
 
-
-def compare_pair(nom_a: str, texte_a: str, copie_a_id: str,
-                 nom_b: str, texte_b: str, copie_b_id: str,
-                 client: OpenAI) -> dict:
-    """Compare deux copies et retourne un dict de résultats."""
+#   Compare deux copies et retourne un dict de résultats
+def compare_pair(nom_a: str, texte_a: str, copie_a_id: str, nom_b: str, texte_b: str, copie_b_id: str, client: OpenAI) -> dict:
 
     prompt = f"""Tu es un expert en détection de fraude académique.
 
@@ -237,21 +211,23 @@ Réponds UNIQUEMENT avec un objet JSON valide dans ce format exact (pas de markd
         }
 
     score = result.get("similarity_score", 0)
-    result["etudiantA"]           = nom_a
-    result["etudiantB"]           = nom_b
-    result["copieAId"]            = int(copie_a_id) if copie_a_id else None
-    result["copieBId"]            = int(copie_b_id) if copie_b_id else None
-    result["niveauRisque"]        = fraud_label(score)
-    result["similarityScore"]     = score
+    result["etudiantA"]              = nom_a
+    result["etudiantB"]              = nom_b
+    result["copieAId"]               = int(copie_a_id) if copie_a_id else None
+    result["copieBId"]               = int(copie_b_id) if copie_b_id else None
+    result["niveauRisque"]           = fraud_label(score)
+    result["similarityScore"]        = score
+    result["fraudIndicators"]        = result.get("fraud_indicators", [])
+    result["uniqueDifferences"]      = result.get("unique_differences", [])
+    result["mostSuspiciousSections"] = result.get("most_suspicious_sections", "")
 
     return result
 
 
 # ── Endpoints Flask ───────────────────────────────────────────────────────────
 
-@app.route("/health", methods=["GET"])
+@app.route("/health", methods=["GET"])      #    pour vérification que le service tourne
 def health():
-    """Vérification que le service tourne."""
     return jsonify({"statut": "ok", "service": "Détection de Fraude IA", "heure": datetime.now().isoformat()})
 
 
@@ -313,8 +289,12 @@ def analyser():
         contenu = c.get("contenu", "")
 
         noms[cid] = nom
-        textes[cid] = extract_text(nom, chemin, contenu, client)
-        app.logger.info(f"  ✅ {nom} — {len(textes[cid])} caractères extraits")
+        try:
+            textes[cid] = extract_text(nom, chemin, contenu, client)
+        except Exception as e:
+            app.logger.error(f"   Erreur extraction pour {nom}: {e}")
+            return jsonify({"erreur": f"Erreur lors de l'extraction du texte pour {nom}: {str(e)}"}), 500
+        app.logger.info(f"   {nom} — {len(textes[cid])} caractères extraits")
 
     # ── Étape 2 : Comparaison pairwise ────────────────────────────────────────
     ids = list(textes.keys())
@@ -355,6 +335,6 @@ def analyser():
 # ── Lancement ─────────────────────────────────────────────────────────────────
 
 if __name__ == "__main__":
-    print("🚀 Microservice IA démarré sur http://localhost:5000")
+    print("   Microservice IA démarré sur http://localhost:5000")
     print("   Endpoints : POST /analyser  |  GET /health")
     app.run(host="0.0.0.0", port=5000, debug=False)

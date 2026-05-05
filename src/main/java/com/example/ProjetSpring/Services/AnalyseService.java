@@ -111,6 +111,7 @@ public class AnalyseService {
             rapport.setResultatsJson(json);
             rapport.setNombrePaires(rapportDTO.getNombrePairesComparees());
             rapport.setNombrePairesARisque(rapportDTO.getNombrePairesArisque());
+            rapport.setSimilariteMaximale(rapportDTO.getSimilariteMaximale());
             rapport.setStatut("TERMINE");
             rapportRepository.save(rapport);
 

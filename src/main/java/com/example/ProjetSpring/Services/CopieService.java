@@ -8,11 +8,18 @@ import com.example.ProjetSpring.repository.EtudiantRepository;
 import com.example.ProjetSpring.repository.ExamenRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.List;
 
 @Service
 public class CopieService {
+
+    private static final String UPLOAD_DIR = "uploads";
 
     @Autowired
     private CopieRepository copieRepository;
@@ -23,7 +30,7 @@ public class CopieService {
     @Autowired
     private EtudiantRepository etudiantRepository;
 
-    public Copie deposerCopie(Long etudiantId, Long examenId, String contenu, String cheminFichier) {
+    public Copie deposerCopie(Long etudiantId, Long examenId, MultipartFile fichier) throws IOException {
         Examen examen = examenRepository.findById(examenId)
                 .orElseThrow(() -> new RuntimeException("Examen introuvable : " + examenId));
 
@@ -32,11 +39,17 @@ public class CopieService {
             throw new RuntimeException("Etudiant introuvable : " + etudiantId);
         }
 
+        Path uploadPath = Paths.get(System.getProperty("user.dir"), UPLOAD_DIR, "examen_" + examenId);
+        Files.createDirectories(uploadPath);
+
+        String filename = etudiantId + "_" + fichier.getOriginalFilename();
+        Path filePath = uploadPath.resolve(filename);
+        fichier.transferTo(filePath);
+
         Copie copie = new Copie();
         copie.setExamen(examen);
         copie.setEtudiant(etudiant);
-        copie.setContenu(contenu);
-        copie.setCheminFichier(cheminFichier);
+        copie.setCheminFichier(filePath.toAbsolutePath().toString());
 
         return copieRepository.save(copie);
     }

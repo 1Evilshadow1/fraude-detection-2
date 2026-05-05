@@ -10,7 +10,15 @@ export const supprimerExamen = (id) => api.delete(`/api/examens/${id}`);
 export const getCopiesExamen = (id) => api.get(`/api/examens/${id}/copies`);
 
 // --- Copies ---
-export const deposerCopie = (data) => api.post('/api/copies', data);
+export const deposerCopie = (etudiantId, examenId, fichier) => {
+  const formData = new FormData();
+  formData.append('etudiantId', etudiantId);
+  formData.append('examenId', examenId);
+  formData.append('fichier', fichier);
+  return api.post('/api/copies', formData, {
+    headers: { 'Content-Type': 'multipart/form-data' },
+  });
+};
 export const getCopieById = (id) => api.get(`/api/copies/${id}`);
 export const getCopiesByExamenId = (examenId) => api.get(`/api/copies/examen/${examenId}`);
 export const noterCopie = (id, note) => api.patch(`/api/copies/${id}/note?note=${note}`);

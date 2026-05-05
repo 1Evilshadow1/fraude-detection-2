@@ -31,10 +31,9 @@ public class Rapport {
     @Column(name = "nombre_paires_a_risque")
     private int nombrePairesARisque;
 
-    /**
-     * JSON complet retourné par le microservice Python,
-     * stocké tel quel pour consultation ultérieure.
-     */
+    @Column(name = "similarite_maximale")
+    private int similariteMaximale;
+
     @Column(name = "resultats_json", columnDefinition = "LONGTEXT")
     private String resultatsJson;
 
@@ -65,6 +64,9 @@ public class Rapport {
 
     public int getNombrePairesARisque() { return nombrePairesARisque; }
     public void setNombrePairesARisque(int nombrePairesARisque) { this.nombrePairesARisque = nombrePairesARisque; }
+
+    public int getSimilariteMaximale() { return similariteMaximale; }
+    public void setSimilariteMaximale(int similariteMaximale) { this.similariteMaximale = similariteMaximale; }
 
     public String getResultatsJson() { return resultatsJson; }
     public void setResultatsJson(String resultatsJson) { this.resultatsJson = resultatsJson; }

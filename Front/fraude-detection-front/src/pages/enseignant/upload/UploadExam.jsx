@@ -104,17 +104,12 @@ export default function UploadExam() {
     setUploading(true);
     setActiveStep(2); // On passe directement à l'étape 2 pour afficher le loader
     try {
-      // Déposer toutes les copies en parallèle pour gagner du temps
+      // Déposer toutes les copies avec le vrai fichier
       await Promise.all(files.map((f, i) => {
         const match = f.name.match(/^(\d+)/);
         const etudId = match ? parseInt(match[1], 10) : (i + 1);
 
-        return deposerCopie({
-          etudiantId: etudId,
-          examenId: examenId,
-          contenu: "Contenu simulé",
-          cheminFichier: f.name
-        });
+        return deposerCopie(etudId, examenId, f.file);
       }));
 
       // Lancement de l'analyse en synchrone et on attend la réponse
