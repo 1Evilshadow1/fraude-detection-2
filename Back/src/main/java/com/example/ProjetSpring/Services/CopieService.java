@@ -39,7 +39,8 @@ public class CopieService {
             throw new RuntimeException("Etudiant introuvable : " + etudiantId);
         }
 
-        Path uploadPath = Paths.get(System.getProperty("user.dir"), UPLOAD_DIR, "examen_" + examenId);
+        Path projectRoot = Paths.get(System.getProperty("user.dir")).getParent();
+        Path uploadPath = projectRoot.resolve(Paths.get(UPLOAD_DIR, "examen_" + examenId));
         Files.createDirectories(uploadPath);
 
         String filename = etudiantId + "_" + fichier.getOriginalFilename();
@@ -49,7 +50,7 @@ public class CopieService {
         Copie copie = new Copie();
         copie.setExamen(examen);
         copie.setEtudiant(etudiant);
-        copie.setCheminFichier(filePath.toAbsolutePath().toString());
+        copie.setCheminFichier(filePath.toAbsolutePath().normalize().toString());
 
         return copieRepository.save(copie);
     }
