@@ -37,4 +37,11 @@ public class EtudiantService {
         return E;
     }
     
+    public Iterable<Etudiant> findall(){
+        Iterable<Etudiant> E=etudiantRepository.findAllIterable();
+        return E;
+    }
+    @Transactional  
+    public void deleteEtudiant(Long id){
+        etudiantRepository.deleteEtudiantById(id);}
 }

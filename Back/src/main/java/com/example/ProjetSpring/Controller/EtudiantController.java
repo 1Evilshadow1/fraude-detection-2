@@ -13,6 +13,8 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 
 import com.example.ProjetSpring.repository.EtudiantRepository;
+import org.springframework.web.bind.annotation.RequestParam;
+
 
 
 @RestController
@@ -43,6 +45,28 @@ public class EtudiantController {
             return ResponseEntity.badRequest().body(ET);
         }
     }
+
+    @GetMapping("/allEtd")
+    public ResponseEntity<?> getMethodName() {
+        try{
+            Iterable<Etudiant> E=etudiantService.findall();
+            return ResponseEntity.ok(E);
+
+        }catch(Exception e){
+            return ResponseEntity.badRequest().body("Error retrieving students");
+        }
+    }
+    @PostMapping("/deleteEtd/{id}")
+    public ResponseEntity<?> deleteEtd(@PathVariable Long id) {
+        try{
+            etudiantService.deleteEtudiant(id);
+            return ResponseEntity.ok("Student deleted successfully");
+
+        }catch(Exception e){
+            return ResponseEntity.badRequest().body("Error deleting student");
+        }
+    }
+    
     
 
     
