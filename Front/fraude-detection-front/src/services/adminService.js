@@ -17,3 +17,10 @@ export const getMatieres = () => api.get('/AllMat');
 export const createMatiere = (idprof, data) => api.post(`/addMat/${idprof}`, data);
 export const updateMatiere = (id, data) => api.put(`/matieres/${id}`, data);
 export const deleteMatiere = (id) => api.get(`/deleteMat/${id}`);
+
+
+
+export const createEtudiant  = (data) => api.post('/addEtd', data);
+export const getEtudiants    = () => api.get('/allEtd');
+export const updateEtudiant  = (id, data) => api.put(`/etudiants/${id}`, data);
+export const deleteEtudiant  = (id) => api.post(`/deleteEtd/${id}`);

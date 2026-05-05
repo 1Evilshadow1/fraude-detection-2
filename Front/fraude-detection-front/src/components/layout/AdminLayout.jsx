@@ -36,6 +36,7 @@ const navItems = [
   { label: 'Dashboard', icon: <DashboardOutlined />, path: '/admin/dashboard' },
   { label: 'Comptes enseignants', icon: <PeopleOutlined />, path: '/admin/comptes' },
   { label: 'Matières', icon: <ClassOutlined />, path: '/admin/matieres' },
+  { label: 'Comptes étudiants', icon: <SchoolIcon />, path: '/admin/etudiant' },
 ];
 
 export default function AdminLayout() {

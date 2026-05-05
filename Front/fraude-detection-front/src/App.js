@@ -22,6 +22,9 @@ import Rapport from './pages/enseignant/rapport/Rapport';
 import ListeNoire from './pages/enseignant/listeNoire/ListeNoire';
 import Profil from './pages/enseignant/profil/Profil';
 
+
+import AdminEtudiants from './pages/admin/etudiant/AdminEtudiants.jsx'
+
 import './App.css';
 
 const theme = createTheme({
@@ -68,6 +71,7 @@ function App() {
               <Route path="dashboard" element={<AdminDashboard />} />
               <Route path="comptes" element={<AdminComptes />} />
               <Route path="matieres" element={<AdminMatieres />} />
+              <Route path="Etudiant" element={<AdminEtudiants/> } />
             </Route>
 
             {/* Enseignant */}
