@@ -8,11 +8,18 @@ import com.example.ProjetSpring.repository.EtudiantRepository;
 import com.example.ProjetSpring.repository.ExamenRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.List;
 
 @Service
 public class CopieService {
+
+    private static final String UPLOAD_DIR = "uploads";
 
     @Autowired
     private CopieRepository copieRepository;
@@ -23,40 +30,44 @@ public class CopieService {
     @Autowired
     private EtudiantRepository etudiantRepository;
 
-    // Déposer une copie
-    public Copie deposerCopie(Long etudiantId, Long examenId, String contenu, String cheminFichier) {
+    public Copie deposerCopie(Long etudiantId, Long examenId, MultipartFile fichier) throws IOException {
         Examen examen = examenRepository.findById(examenId)
-                .orElse(null);
-        
-        Etudiant etudiant = etudiantRepository.findById(etudiantId)
-                .orElse(null);
+                .orElseThrow(() -> new RuntimeException("Examen introuvable : " + examenId));
+
+        Etudiant etudiant = etudiantRepository.findEtudiantById(etudiantId);
+        if (etudiant == null) {
+            throw new RuntimeException("Etudiant introuvable : " + etudiantId);
+        }
+
+        Path uploadPath = Paths.get(System.getProperty("user.dir"), UPLOAD_DIR, "examen_" + examenId);
+        Files.createDirectories(uploadPath);
+
+        String filename = etudiantId + "_" + fichier.getOriginalFilename();
+        Path filePath = uploadPath.resolve(filename);
+        fichier.transferTo(filePath);
 
         Copie copie = new Copie();
         copie.setExamen(examen);
         copie.setEtudiant(etudiant);
-        copie.setContenu(contenu);
-        copie.setCheminFichier(cheminFichier);
-        
+        copie.setCheminFichier(filePath.toAbsolutePath().toString());
+
         return copieRepository.save(copie);
     }
 
-    // Noter une copie
     public Copie noterCopie(Long copieId, Double note) {
         Copie copie = copieRepository.findById(copieId)
-                .orElse(null);
-        
+                .orElseThrow(() -> new RuntimeException("Copie introuvable : " + copieId));
+
         copie.setNote(note);
         return copieRepository.save(copie);
     }
 
-    // Récupérer toutes les copies d'un examen
     public List<Copie> getCopiesByExamen(Long examenId) {
         return copieRepository.findByExamenId(examenId);
     }
 
-    // Récupérer une copie par ID
     public Copie getCopieById(Long id) {
         return copieRepository.findById(id)
-                .orElse(null);
+                .orElseThrow(() -> new RuntimeException("Copie introuvable : " + id));
     }
 }
