@@ -1,15 +1,10 @@
-# ---------- Stage 1: Build the React App ----------
 FROM node:18-alpine AS build
 WORKDIR /app
 
-# Copy only package files first (for caching)
 COPY package*.json ./
 
-# Install dependencies
 RUN npm install
 
-# Copy rest of the app
 COPY . .
 
-# Build React app
 RUN npm run build
