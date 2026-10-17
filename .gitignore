@@ -33,3 +33,16 @@ build/
 .vscode/
 
 /resources
+
+### Secrets & local env ###
+Back/.env
+.env
+*.env
+
+### Python venv ###
+Back/.venv/
+venv/
+__pycache__/
+
+### Misc ###
+*.pdf
