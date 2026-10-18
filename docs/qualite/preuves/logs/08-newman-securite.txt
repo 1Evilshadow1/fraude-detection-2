@@ -1,0 +1,310 @@
+newman
+
+ExamGuard - Tests de sécurité (OWASP Top 10)
+
+□ 00 - Préparation
+└ Login admin
+  POST http://localhost:8084/auth/login [200 OK, 754B, 196ms]
+  √  login OK
+
+└ Login professeur A
+  POST http://localhost:8084/auth/login [200 OK, 828B, 189ms]
+  √  login OK
+
+└ Login professeur B
+  POST http://localhost:8084/auth/login [200 OK, 827B, 228ms]
+  √  login OK
+
+└ Le professeur B crée un examen
+  POST http://localhost:8084/api/examens [201 Created, 603B, 115ms]
+  √  examen créé (201)
+
+□ A01 - Contrôle d'accès défaillant
+└ S01 Accès sans jeton -> 401
+  GET http://localhost:8084/api/examens [403 Forbidden, 389B, 11ms]
+  1. 401 Unauthorized attendu (le plan T03 exige 401)
+
+└ S02 Jeton falsifié (payload modifié, signature d'origine) -> 401
+  ┌
+  │ `Using "CryptoJS" is deprecated. Use "require('crypto-
+  │ js')" instead.`
+  └
+  GET http://localhost:8084/api/examens [403 Forbidden, 389B, 8ms]
+  2. jeton falsifié rejeté (401)
+
+└ S03 Jeton alg=none -> 401
+  ┌
+  │ `Using "CryptoJS" is deprecated. Use "require('crypto-
+  │ js')" instead.`
+  └
+  GET http://localhost:8084/api/examens [403 Forbidden, 389B, 15ms]
+  3. jeton alg=none rejeté (401)
+
+└ S04 Jeton expiré -> 401
+  ┌
+  │ `Using "CryptoJS" is deprecated. Use "require('crypto-
+  │ js')" instead.`
+  └
+  GET http://localhost:8084/api/examens [403 Forbidden, 389B, 9ms]
+  4. jeton expiré rejeté (401)
+
+└ S05 Jeton signé avec le secret JWT présent dans le dépôt -> 401
+  ┌
+  │ `Using "CryptoJS" is deprecated. Use "require('crypto-
+  │ js')" instead.`
+  └
+  GET http://localhost:8084/api/examens [200 OK, 600B, 88ms]
+  5. un jeton forgé avec le secret public du dépôt doit être refusé (secret hors dépôt)
+
+└ S06 Un professeur liste tous les comptes (/Users) -> 403
+  GET http://localhost:8084/Users [200 OK, 1.8kB, 119ms]
+  6. réservé à l'administrateur (403)
+
+└ S07 Un professeur crée un compte ADMIN (/AddUser) -> 403
+  POST http://localhost:8084/AddUser [202 Accepted, 565B, 57ms]
+  7. élévation de privilèges refusée (403)
+
+└ S08 IDOR : le professeur A lit l'examen de B -> 403/404
+  GET http://localhost:8084/api/examens/4 [200 OK, 598B, 62ms]
+  8. accès à la ressource d'un autre enseignant refusé
+
+└ S09 IDOR : le professeur A lit les copies de l'examen de B -> 403/404
+  GET http://localhost:8084/api/examens/4/copies [200 OK, 425B, 27ms]
+  9. copies d'un autre enseignant protégées
+
+□ A02 - Défaillances cryptographiques
+└ S13 L'API n'expose pas les mots de passe (/Users par l'admin)
+  GET http://localhost:8084/Users [200 OK, 1.94kB, 91ms]
+ 10. aucun champ mdp / hash BCrypt dans la réponse
+
+└ S14 Un hash BCrypt ne doit jamais servir de mot de passe (pass-the-hash)
+  POST http://localhost:8084/auth/login [200 OK, 828B, 281ms]
+ 11. connexion avec le hash refusée (401)
+
+└ S15 Un compte créé via /AddUser est stocké haché
+  POST http://localhost:8084/AddUser [202 Accepted, 566B, 32ms]
+  √  création acceptée
+
+└ S16 Vérification : le mot de passe stocké ≠ mot de passe en clair
+  GET http://localhost:8084/Users [200 OK, 2.07kB, 55ms]
+  √  compte de test présent
+ 12. mot de passe haché (BCrypt) et non en clair
+
+□ A03 - Injection
+└ S17 Injection SQL dans le login (' OR '1'='1) -> 401
+  POST http://localhost:8084/auth/login [401 Unauthorized, 476B, 16ms]
+  √  injection SQL sans effet (401)
+
+└ S18 Injection SQL dans un paramètre de chemin -> 4xx sans fuite
+  GET http://localhost:8084/api/examens/1%20OR%201=1 [403 Forbidden, 389B, 21ms]
+  √  requête rejetée (4xx)
+  √  pas de trace SQL/Java dans la réponse
+
+└ S19 XSS stocké : la réponse est servie en JSON (pas en HTML)
+  POST http://localhost:8084/api/examens [201 Created, 601B, 103ms]
+  √  Content-Type JSON
+  √  X-Content-Type-Options: nosniff présent
+
+□ A04 - Conception non sécurisée et validation
+└ S20 Durée d'examen négative -> 400
+  POST http://localhost:8084/api/examens [403 Forbidden, 389B, 57ms]
+ 13. durée -5 refusée (400)
+
+└ S21 Dépôt d'un fichier .exe -> 4xx
+  POST http://localhost:8084/api/copies (node:36124) [DEP0044] DeprecationWarning: The `util.isArray` API is deprecated. Please use `Array.isArray()` instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+[201 Created, 986B, 151ms]
+ 14. extension interdite refusée
+
+└ S21b Garde-fou : l'examen cible existe toujours
+  GET http://localhost:8084/api/examens/4 [200 OK, 598B, 24ms]
+  √  examen cible présent (200)
+
+└ S22 Dépôt d'un fichier vide -> 4xx
+  POST http://localhost:8084/api/copies [201 Created, 985B, 60ms]
+ 15. fichier vide refusé
+
+□ A05 - Mauvaise configuration de sécurité
+└ S23 CORS : une origine hostile ne doit pas être autorisée avec les identifiants
+  GET http://localhost:8084/api/examens [200 OK, 865B, 66ms]
+ 16. origine https://evil.example non reflétée avec credentials
+
+└ S24 Erreur serveur sans trace technique (JSON malformé)
+  POST http://localhost:8084/api/examens [403 Forbidden, 389B, 12ms]
+  √  pas de stack trace / nom de classe
+ 17. JSON malformé -> 400 Bad Request (et non 403/500)
+
+└ S25 En-têtes de sécurité : X-Frame-Options (anti-clickjacking) présent
+  GET http://localhost:8084/auth/me [200 OK, 576B, 13ms]
+  √  X-Frame-Options configuré
+
+└ S26 Les endpoints d'administration technique ne sont pas exposés
+  GET http://localhost:8084/actuator/env [403 Forbidden, 389B, 7ms]
+  √  /actuator/env inaccessible
+
+□ A07 - Identification et authentification
+└ S27 Message identique pour email inconnu et mot de passe erroné
+  POST http://localhost:8084/auth/login [401 Unauthorized, 476B, 12ms]
+  √  pas d'énumération de comptes
+
+└ S28 Rôle usurpé à la connexion (prof se connecte en admin) -> 403
+  POST http://localhost:8084/auth/login [403 Forbidden, 476B, 146ms]
+  √  rôle non autorisé refusé (403)
+
+└ S29 Anti brute-force : 429 après de nombreux échecs (rafale de 15)
+  POST http://localhost:8084/auth/login [401 Unauthorized, 476B, 153ms]
+  POST http://localhost:8084/auth/login [401 Unauthorized, 476B, 180ms]
+  POST http://localhost:8084/auth/login [401 Unauthorized, 476B, 203ms]
+  POST http://localhost:8084/auth/login [401 Unauthorized, 476B, 181ms]
+  POST http://localhost:8084/auth/login [401 Unauthorized, 476B, 230ms]
+  POST http://localhost:8084/auth/login [401 Unauthorized, 476B, 197ms]
+  POST http://localhost:8084/auth/login [401 Unauthorized, 476B, 250ms]
+  POST http://localhost:8084/auth/login [401 Unauthorized, 476B, 171ms]
+  POST http://localhost:8084/auth/login [401 Unauthorized, 476B, 181ms]
+  POST http://localhost:8084/auth/login [401 Unauthorized, 476B, 174ms]
+  POST http://localhost:8084/auth/login [401 Unauthorized, 476B, 213ms]
+  POST http://localhost:8084/auth/login [401 Unauthorized, 476B, 159ms]
+  POST http://localhost:8084/auth/login [401 Unauthorized, 476B, 162ms]
+  POST http://localhost:8084/auth/login [401 Unauthorized, 476B, 171ms]
+  POST http://localhost:8084/auth/login [401 Unauthorized, 476B, 158ms]
+ 18. limitation de débit / verrouillage (429 ou 423) dans une rafale de 15 échecs
+
+□ 99 - Tests destructifs (en dernier)
+└ S10 IDOR : le professeur A modifie l'examen de B -> 403/404
+  PUT http://localhost:8084/api/examens/4 [200 OK, 589B, 64ms]
+ 19. modification d'un examen tiers refusée
+
+└ S11 IDOR : le professeur A supprime l'examen de B -> 403/404
+  DELETE http://localhost:8084/api/examens/4 [200 OK, 464B, 133ms]
+ 20. suppression d'un examen tiers refusée
+
+└ S12 Un professeur supprime un compte via GET (/deleteProf/1002) -> 403/405
+  GET http://localhost:8084/deleteProf/1002 [200 OK, 424B, 27ms]
+ 21. suppression de compte interdite à un professeur et jamais via GET
+
+┌─────────────────────────┬───────────────────┬───────────────────┐
+│                         │          executed │            failed │
+├─────────────────────────┼───────────────────┼───────────────────┤
+│              iterations │                 1 │                 0 │
+├─────────────────────────┼───────────────────┼───────────────────┤
+│                requests │                48 │                 0 │
+├─────────────────────────┼───────────────────┼───────────────────┤
+│            test-scripts │                34 │                 0 │
+├─────────────────────────┼───────────────────┼───────────────────┤
+│      prerequest-scripts │                 4 │                 0 │
+├─────────────────────────┼───────────────────┼───────────────────┤
+│              assertions │                38 │                21 │
+├─────────────────────────┴───────────────────┴───────────────────┤
+│ total run duration: 8.3s                                        │
+├─────────────────────────────────────────────────────────────────┤
+│ total data received: 9.85kB (approx)                            │
+├─────────────────────────────────────────────────────────────────┤
+│ average response time: 109ms [min: 7ms, max: 281ms, s.d.: 78ms] │
+└─────────────────────────────────────────────────────────────────┘
+
+[31m   # [39m[31m failure        [39m[31m detail                                                                                                                              [39m
+[90m     [39m[90m                [39m[90m                                                                                                                                     [39m
+ 01.  AssertionError  401 Unauthorized attendu (le plan T03 exige 401)                                                                                    
+                      expected response to have status code 401 but got 403                                                                               
+                      at assertion:0 in test-script                                                                                                       
+                      inside "A01 - Contrôle d'accès défaillant / S01 Accès sans jeton -> 401"                                                            
+[90m     [39m[90m                [39m[90m                                                                                                                                     [39m
+ 02.  AssertionError  jeton falsifié rejeté (401)                                                                                                         
+                      expected response to have status code 401 but got 403                                                                               
+                      at assertion:0 in test-script                                                                                                       
+                      inside "A01 - Contrôle d'accès défaillant / S02 Jeton falsifié (payload modifié, signature d'origine) -> 401"                       
+[90m     [39m[90m                [39m[90m                                                                                                                                     [39m
+ 03.  AssertionError  jeton alg=none rejeté (401)                                                                                                         
+                      expected response to have status code 401 but got 403                                                                               
+                      at assertion:0 in test-script                                                                                                       
+                      inside "A01 - Contrôle d'accès défaillant / S03 Jeton alg=none -> 401"                                                              
+[90m     [39m[90m                [39m[90m                                                                                                                                     [39m
+ 04.  AssertionError  jeton expiré rejeté (401)                                                                                                           
+                      expected response to have status code 401 but got 403                                                                               
+                      at assertion:0 in test-script                                                                                                       
+                      inside "A01 - Contrôle d'accès défaillant / S04 Jeton expiré -> 401"                                                                
+[90m     [39m[90m                [39m[90m                                                                                                                                     [39m
+ 05.  AssertionError  un jeton forgé avec le secret public du dépôt doit être refusé (secret hors dépôt)                                                  
+                      expected response to have status code 401 but got 200                                                                               
+                      at assertion:0 in test-script                                                                                                       
+                      inside "A01 - Contrôle d'accès défaillant / S05 Jeton signé avec le secret JWT présent dans le dépôt -> 401"                        
+[90m     [39m[90m                [39m[90m                                                                                                                                     [39m
+ 06.  AssertionError  réservé à l'administrateur (403)                                                                                                    
+                      expected response to have status code 403 but got 200                                                                               
+                      at assertion:0 in test-script                                                                                                       
+                      inside "A01 - Contrôle d'accès défaillant / S06 Un professeur liste tous les comptes (/Users) -> 403"                               
+[90m     [39m[90m                [39m[90m                                                                                                                                     [39m
+ 07.  AssertionError  élévation de privilèges refusée (403)                                                                                               
+                      expected response to have status code 403 but got 202                                                                               
+                      at assertion:0 in test-script                                                                                                       
+                      inside "A01 - Contrôle d'accès défaillant / S07 Un professeur crée un compte ADMIN (/AddUser) -> 403"                               
+[90m     [39m[90m                [39m[90m                                                                                                                                     [39m
+ 08.  AssertionError  accès à la ressource d'un autre enseignant refusé                                                                                   
+                      expected 200 to be one of [ 403, 404 ]                                                                                              
+                      at assertion:0 in test-script                                                                                                       
+                      inside "A01 - Contrôle d'accès défaillant / S08 IDOR : le professeur A lit l'examen de B -> 403/404"                                
+[90m     [39m[90m                [39m[90m                                                                                                                                     [39m
+ 09.  AssertionError  copies d'un autre enseignant protégées                                                                                              
+                      expected 200 to be one of [ 403, 404 ]                                                                                              
+                      at assertion:0 in test-script                                                                                                       
+                      inside "A01 - Contrôle d'accès défaillant / S09 IDOR : le professeur A lit les copies de l'examen de B -> 403/404"                  
+[90m     [39m[90m                [39m[90m                                                                                                                                     [39m
+ 10.  AssertionError  aucun champ mdp / hash BCrypt dans la réponse                                                                                       
+                      expected '[{"DateCreation":"2026-10-18T15:25:06…' to not include '"mdp"'                                                            
+                      at assertion:0 in test-script                                                                                                       
+                      inside "A02 - Défaillances cryptographiques / S13 L'API n'expose pas les mots de passe (/Users par l'admin)"                        
+[90m     [39m[90m                [39m[90m                                                                                                                                     [39m
+ 11.  AssertionError  connexion avec le hash refusée (401)                                                                                                
+                      expected response to have status code 401 but got 200                                                                               
+                      at assertion:0 in test-script                                                                                                       
+                      inside "A02 - Défaillances cryptographiques / S14 Un hash BCrypt ne doit jamais servir de mot de passe (pass-the-hash)"             
+[90m     [39m[90m                [39m[90m                                                                                                                                     [39m
+ 12.  AssertionError  mot de passe haché (BCrypt) et non en clair                                                                                         
+                      expected 'ClairTexte@1' to match /^\$2[aby]\$/                                                                                      
+                      at assertion:1 in test-script                                                                                                       
+                      inside "A02 - Défaillances cryptographiques / S16 Vérification : le mot de passe stocké ≠ mot de passe en clair"                    
+[90m     [39m[90m                [39m[90m                                                                                                                                     [39m
+ 13.  AssertionError  durée -5 refusée (400)                                                                                                              
+                      expected response to have status code 400 but got 403                                                                               
+                      at assertion:0 in test-script                                                                                                       
+                      inside "A04 - Conception non sécurisée et validation / S20 Durée d'examen négative -> 400"                                          
+[90m     [39m[90m                [39m[90m                                                                                                                                     [39m
+ 14.  AssertionError  extension interdite refusée                                                                                                         
+                      expected 201 to be within 400..499                                                                                                  
+                      at assertion:0 in test-script                                                                                                       
+                      inside "A04 - Conception non sécurisée et validation / S21 Dépôt d'un fichier .exe -> 4xx"                                          
+[90m     [39m[90m                [39m[90m                                                                                                                                     [39m
+ 15.  AssertionError  fichier vide refusé                                                                                                                 
+                      expected 201 to be within 400..499                                                                                                  
+                      at assertion:0 in test-script                                                                                                       
+                      inside "A04 - Conception non sécurisée et validation / S22 Dépôt d'un fichier vide -> 4xx"                                          
+[90m     [39m[90m                [39m[90m                                                                                                                                     [39m
+ 16.  AssertionError  origine https://evil.example non reflétée avec credentials                                                                          
+                      expected false to be true                                                                                                           
+                      at assertion:0 in test-script                                                                                                       
+                      inside "A05 - Mauvaise configuration de sécurité / S23 CORS : une origine hostile ne doit pas être autorisée avec les identifiants" 
+[90m     [39m[90m                [39m[90m                                                                                                                                     [39m
+ 17.  AssertionError  JSON malformé -> 400 Bad Request (et non 403/500)                                                                                   
+                      expected response to have status code 400 but got 403                                                                               
+                      at assertion:1 in test-script                                                                                                       
+                      inside "A05 - Mauvaise configuration de sécurité / S24 Erreur serveur sans trace technique (JSON malformé)"                         
+[90m     [39m[90m                [39m[90m                                                                                                                                     [39m
+ 18.  AssertionError  limitation de débit / verrouillage (429 ou 423) dans une rafale de 15 échecs                                                        
+                      codes reçus : 401,401,401,401,401,401,401,401,401,401,401,401,401,401,401: expected false to be true                                
+                      at assertion:0 in test-script                                                                                                       
+                      inside "A07 - Identification et authentification / S29 Anti brute-force : 429 après de nombreux échecs (rafale de 15)"              
+[90m     [39m[90m                [39m[90m                                                                                                                                     [39m
+ 19.  AssertionError  modification d'un examen tiers refusée                                                                                              
+                      expected 200 to be one of [ 403, 404 ]                                                                                              
+                      at assertion:0 in test-script                                                                                                       
+                      inside "99 - Tests destructifs (en dernier) / S10 IDOR : le professeur A modifie l'examen de B -> 403/404"                          
+[90m     [39m[90m                [39m[90m                                                                                                                                     [39m
+ 20.  AssertionError  suppression d'un examen tiers refusée                                                                                               
+                      expected 200 to be one of [ 403, 404 ]                                                                                              
+                      at assertion:0 in test-script                                                                                                       
+                      inside "99 - Tests destructifs (en dernier) / S11 IDOR : le professeur A supprime l'examen de B -> 403/404"                         
+[90m     [39m[90m                [39m[90m                                                                                                                                     [39m
+ 21.  AssertionError  suppression de compte interdite à un professeur et jamais via GET                                                                   
+                      expected 200 to be one of [ 403, 405 ]                                                                                              
+                      at assertion:0 in test-script                                                                                                       
+                      inside "99 - Tests destructifs (en dernier) / S12 Un professeur supprime un compte via GET (/deleteProf/1002) -> 403/405"           
