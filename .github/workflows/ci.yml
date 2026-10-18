@@ -1,0 +1,165 @@
+name: CI - Build, tests et qualité
+
+on:
+  push:
+    branches: [master, "qualite/**"]
+  pull_request:
+    branches: [master]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    name: Backend Spring Boot (JUnit, Mockito, WireMock, JaCoCo)
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: railway
+        ports: ["3306:3306"]
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -proot"
+          --health-interval=10s --health-timeout=5s --health-retries=10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+      - name: Compiler, tester et mesurer la couverture
+        working-directory: Back
+        run: ./mvnw -B verify
+      - name: Publier les rapports (Surefire + JaCoCo)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rapport-backend
+          path: |
+            Back/target/surefire-reports
+            Back/target/site/jacoco
+      - name: Conserver les classes compilées pour Sonar
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-classes
+          path: |
+            Back/target/classes
+            Back/target/site/jacoco/jacoco.xml
+
+  flask:
+    name: Microservice Flask (pytest, couverture)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: Back/requirements-dev.txt
+      - name: Installer les dépendances
+        working-directory: Back
+        run: pip install -r requirements-dev.txt
+      - name: Exécuter pytest avec couverture
+        working-directory: Back
+        run: >
+          python -m pytest
+          --junitxml=tests/junit.xml
+          --cov=flask_service --cov-branch
+          --cov-report=xml:tests/coverage.xml --cov-report=term-missing
+      - name: Publier les rapports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rapport-flask
+          path: |
+            Back/tests/junit.xml
+            Back/tests/coverage.xml
+
+  frontend:
+    name: Frontend React (Jest, build)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: Front/fraude-detection-front
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: Front/fraude-detection-front/package-lock.json
+      - run: npm ci
+      - name: Tests Jest avec couverture
+        run: npm test -- --watchAll=false --coverage
+        env:
+          CI: "true"
+      - name: Build de production
+        run: npm run build
+      - name: Publier la couverture
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rapport-frontend
+          path: Front/fraude-detection-front/coverage
+
+  sonarqube:
+    name: Analyse SonarQube et Quality Gate
+    needs: [backend, flask, frontend]
+    if: ${{ always() && !cancelled() }}
+    runs-on: ubuntu-latest
+    env:
+      SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # historique complet : attribution des issues et "nouveau code"
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: "{backend-classes,rapport-flask,rapport-frontend}"
+          path: .
+          merge-multiple: true
+        continue-on-error: true
+      - name: Scan SonarQube
+        if: ${{ env.SONAR_TOKEN != '' }}
+        uses: SonarSource/sonarqube-scan-action@v5
+        env:
+          SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL }}
+      - name: Quality Gate (bloque le pipeline si KO)
+        if: ${{ env.SONAR_TOKEN != '' }}
+        uses: SonarSource/sonarqube-quality-gate-action@v1
+        timeout-minutes: 5
+        env:
+          SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL }}
+      - name: Information - Sonar non configuré
+        if: ${{ env.SONAR_TOKEN == '' }}
+        run: echo "::notice::Secrets SONAR_TOKEN / SONAR_HOST_URL absents - analyse SonarQube ignorée."
+
+  docker:
+    name: Build des images Docker
+    needs: [backend, flask, frontend]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - name: Image backend
+        uses: docker/build-push-action@v6
+        with:
+          context: Back
+          file: Back/dockerfile
+          push: false
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+      - name: Image frontend
+        uses: docker/build-push-action@v6
+        with:
+          context: Front/fraude-detection-front
+          file: Front/fraude-detection-front/dockerfile
+          push: false

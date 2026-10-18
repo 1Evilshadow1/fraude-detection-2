@@ -1,0 +1,81 @@
+name: Sécurité - SAST, dépendances et secrets
+
+on:
+  push:
+    branches: [master, "qualite/**"]
+  pull_request:
+    branches: [master]
+  schedule:
+    - cron: "0 3 * * 1"   # chaque lundi à 03:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  security-events: write
+
+jobs:
+  secrets:
+    name: Détection de secrets (Gitleaks)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # analyse de tout l'historique git
+      - name: Gitleaks
+        run: |
+          docker run --rm -v "$PWD:/repo" zricethezav/gitleaks:v8.21.2 \
+            detect --source /repo --redact --exit-code 1 --report-format sarif --report-path /repo/gitleaks.sarif
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gitleaks-sarif
+          path: gitleaks.sarif
+
+  dependencies:
+    name: Vulnérabilités des dépendances (Trivy, npm audit, pip-audit)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Trivy - système de fichiers (pom.xml, package-lock.json, requirements)
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          scan-type: fs
+          scan-ref: .
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          format: table
+          exit-code: "1"
+      - name: npm audit (production, niveau high)
+        working-directory: Front/fraude-detection-front
+        run: npm audit --omit=dev --audit-level=high
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: pip-audit
+        working-directory: Back
+        run: |
+          pip install pip-audit
+          pip-audit -r requirements-dev.txt
+
+  codeql:
+    name: Analyse statique CodeQL (${{ matrix.language }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        language: [java-kotlin, javascript-typescript, python]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        if: matrix.language == 'java-kotlin'
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: github/codeql-action/init@v3
+        with:
+          languages: ${{ matrix.language }}
+      - name: Build Java
+        if: matrix.language == 'java-kotlin'
+        working-directory: Back
+        run: ./mvnw -B -DskipTests package
+      - uses: github/codeql-action/analyze@v3

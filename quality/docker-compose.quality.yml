@@ -1,0 +1,33 @@
+# Outils qualité & sécurité d'ExamGuard (poste de développement / démonstration).
+#   docker compose -f quality/docker-compose.quality.yml up -d sonarqube
+#   docker compose -f quality/docker-compose.quality.yml up -d mysql-test
+# SonarQube : http://localhost:9000  (admin / admin à la première connexion, mot de passe à changer)
+services:
+  sonarqube:
+    image: sonarqube:community
+    container_name: examguard-sonarqube
+    environment:
+      # Évite l'exigence vm.max_map_count d'Elasticsearch sous Docker Desktop / WSL2
+      SONAR_SEARCH_JAVAADDITIONALOPTS: "-Dnode.store.allow_mmap=false"
+    ports:
+      - "9000:9000"
+    volumes:
+      - sonarqube_data:/opt/sonarqube/data
+      - sonarqube_extensions:/opt/sonarqube/extensions
+      - sonarqube_logs:/opt/sonarqube/logs
+
+  # Base MySQL jetable pour exécuter l'application réelle pendant les tests de sécurité dynamiques (ZAP...)
+  mysql-test:
+    image: mysql:8.0
+    container_name: examguard-mysql-test
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: railway
+    ports:
+      - "3306:3306"
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+
+volumes:
+  sonarqube_data:
+  sonarqube_extensions:
+  sonarqube_logs:

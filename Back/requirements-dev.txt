@@ -1,3 +1,9 @@
--r requirements.txt
+# Dépendances minimales pour exécuter le microservice Flask et ses tests (CI incluse).
+# On n'utilise pas -r requirements.txt : ce fichier ne liste pas Flask et épingle
+# google-auth==2.49.0.dev0 (version de développement, absente de PyPI).
+flask==3.0.3
+openai==2.21.0
+PyMuPDF==1.27.1
+python-docx==1.2.0
 pytest>=8.0
 pytest-cov>=5.0
