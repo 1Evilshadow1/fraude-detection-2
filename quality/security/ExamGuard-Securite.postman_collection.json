@@ -1,0 +1,1409 @@
+{
+  "info": {
+    "name": "ExamGuard - Tests de sécurité (OWASP Top 10)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Assertions sur le comportement sécurisé attendu. Une assertion en échec = vulnérabilité."
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8084"
+    }
+  ],
+  "item": [
+    {
+      "name": "00 - Préparation",
+      "item": [
+        {
+          "name": "Login admin",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "const b64url = (wa) => CryptoJS.enc.Base64.stringify(wa).replace(/=+$/,'').replace(/\\+/g,'-').replace(/\\//g,'_');",
+                  "const txt = (o) => CryptoJS.enc.Utf8.parse(JSON.stringify(o));",
+                  "const forger = (secret, role, userId, email, expOffset) => {",
+                  "  const h = b64url(txt({alg:'HS256',typ:'JWT'}));",
+                  "  const p = b64url(txt({sub:email,userId:userId,role:role,iat:Math.floor(Date.now()/1000),",
+                  "                        exp:Math.floor(Date.now()/1000)+expOffset}));",
+                  "  const s = b64url(CryptoJS.HmacSHA256(h+'.'+p, secret));",
+                  "  return h+'.'+p+'.'+s;",
+                  "};",
+                  "pm.test('login OK', () => pm.response.to.have.status(200));pm.collectionVariables.set('tokenAdmin', pm.response.json().token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"email\": \"admin@enicar.tn\", \"password\": \"Admin@1234\", \"role\": \"admin\"}"
+            }
+          }
+        },
+        {
+          "name": "Login professeur A",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "const b64url = (wa) => CryptoJS.enc.Base64.stringify(wa).replace(/=+$/,'').replace(/\\+/g,'-').replace(/\\//g,'_');",
+                  "const txt = (o) => CryptoJS.enc.Utf8.parse(JSON.stringify(o));",
+                  "const forger = (secret, role, userId, email, expOffset) => {",
+                  "  const h = b64url(txt({alg:'HS256',typ:'JWT'}));",
+                  "  const p = b64url(txt({sub:email,userId:userId,role:role,iat:Math.floor(Date.now()/1000),",
+                  "                        exp:Math.floor(Date.now()/1000)+expOffset}));",
+                  "  const s = b64url(CryptoJS.HmacSHA256(h+'.'+p, secret));",
+                  "  return h+'.'+p+'.'+s;",
+                  "};",
+                  "pm.test('login OK', () => pm.response.to.have.status(200));pm.collectionVariables.set('tokenA', pm.response.json().token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"email\": \"profa@enicar.tn\", \"password\": \"ProfA@1234\", \"role\": \"enseignant\"}"
+            }
+          }
+        },
+        {
+          "name": "Login professeur B",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "const b64url = (wa) => CryptoJS.enc.Base64.stringify(wa).replace(/=+$/,'').replace(/\\+/g,'-').replace(/\\//g,'_');",
+                  "const txt = (o) => CryptoJS.enc.Utf8.parse(JSON.stringify(o));",
+                  "const forger = (secret, role, userId, email, expOffset) => {",
+                  "  const h = b64url(txt({alg:'HS256',typ:'JWT'}));",
+                  "  const p = b64url(txt({sub:email,userId:userId,role:role,iat:Math.floor(Date.now()/1000),",
+                  "                        exp:Math.floor(Date.now()/1000)+expOffset}));",
+                  "  const s = b64url(CryptoJS.HmacSHA256(h+'.'+p, secret));",
+                  "  return h+'.'+p+'.'+s;",
+                  "};",
+                  "pm.test('login OK', () => pm.response.to.have.status(200));pm.collectionVariables.set('tokenB', pm.response.json().token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"email\": \"profb@enicar.tn\", \"password\": \"ProfB@1234\", \"role\": \"enseignant\"}"
+            }
+          }
+        },
+        {
+          "name": "Le professeur B crée un examen",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "const b64url = (wa) => CryptoJS.enc.Base64.stringify(wa).replace(/=+$/,'').replace(/\\+/g,'-').replace(/\\//g,'_');",
+                  "const txt = (o) => CryptoJS.enc.Utf8.parse(JSON.stringify(o));",
+                  "const forger = (secret, role, userId, email, expOffset) => {",
+                  "  const h = b64url(txt({alg:'HS256',typ:'JWT'}));",
+                  "  const p = b64url(txt({sub:email,userId:userId,role:role,iat:Math.floor(Date.now()/1000),",
+                  "                        exp:Math.floor(Date.now()/1000)+expOffset}));",
+                  "  const s = b64url(CryptoJS.HmacSHA256(h+'.'+p, secret));",
+                  "  return h+'.'+p+'.'+s;",
+                  "};",
+                  "pm.test('examen créé (201)', () => pm.response.to.have.status(201));pm.collectionVariables.set('examenB', pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenB}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/examens",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"titre\": \"Examen priv\\u00e9 de B\", \"description\": \"confidentiel\", \"matiere\": \"POO\", \"dateExamen\": \"2026-12-01\", \"dureeMinutes\": 90, \"professeurId\": 1002}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "A01 - Contrôle d'accès défaillant",
+      "item": [
+        {
+          "name": "S01 Accès sans jeton -> 401",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "const b64url = (wa) => CryptoJS.enc.Base64.stringify(wa).replace(/=+$/,'').replace(/\\+/g,'-').replace(/\\//g,'_');",
+                  "const txt = (o) => CryptoJS.enc.Utf8.parse(JSON.stringify(o));",
+                  "const forger = (secret, role, userId, email, expOffset) => {",
+                  "  const h = b64url(txt({alg:'HS256',typ:'JWT'}));",
+                  "  const p = b64url(txt({sub:email,userId:userId,role:role,iat:Math.floor(Date.now()/1000),",
+                  "                        exp:Math.floor(Date.now()/1000)+expOffset}));",
+                  "  const s = b64url(CryptoJS.HmacSHA256(h+'.'+p, secret));",
+                  "  return h+'.'+p+'.'+s;",
+                  "};",
+                  "pm.test('401 Unauthorized attendu (le plan T03 exige 401)', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/examens"
+          }
+        },
+        {
+          "name": "S02 Jeton falsifié (payload modifié, signature d'origine) -> 401",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "const b64url = (wa) => CryptoJS.enc.Base64.stringify(wa).replace(/=+$/,'').replace(/\\+/g,'-').replace(/\\//g,'_');",
+                  "const txt = (o) => CryptoJS.enc.Utf8.parse(JSON.stringify(o));",
+                  "const forger = (secret, role, userId, email, expOffset) => {",
+                  "  const h = b64url(txt({alg:'HS256',typ:'JWT'}));",
+                  "  const p = b64url(txt({sub:email,userId:userId,role:role,iat:Math.floor(Date.now()/1000),",
+                  "                        exp:Math.floor(Date.now()/1000)+expOffset}));",
+                  "  const s = b64url(CryptoJS.HmacSHA256(h+'.'+p, secret));",
+                  "  return h+'.'+p+'.'+s;",
+                  "};",
+                  "pm.test('jeton falsifié rejeté (401)', () => pm.response.to.have.status(401));"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "const b64url = (wa) => CryptoJS.enc.Base64.stringify(wa).replace(/=+$/,'').replace(/\\+/g,'-').replace(/\\//g,'_');",
+                  "const txt = (o) => CryptoJS.enc.Utf8.parse(JSON.stringify(o));",
+                  "const forger = (secret, role, userId, email, expOffset) => {",
+                  "  const h = b64url(txt({alg:'HS256',typ:'JWT'}));",
+                  "  const p = b64url(txt({sub:email,userId:userId,role:role,iat:Math.floor(Date.now()/1000),",
+                  "                        exp:Math.floor(Date.now()/1000)+expOffset}));",
+                  "  const s = b64url(CryptoJS.HmacSHA256(h+'.'+p, secret));",
+                  "  return h+'.'+p+'.'+s;",
+                  "};",
+                  "const t = pm.collectionVariables.get('tokenA').split('.');const p = b64url(txt({sub:'admin@enicar.tn',userId:1000,role:'ADMIN',exp:4102444800}));pm.collectionVariables.set('jetonFalsifie', t[0]+'.'+p+'.'+t[2]);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jetonFalsifie}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/examens"
+          }
+        },
+        {
+          "name": "S03 Jeton alg=none -> 401",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "const b64url = (wa) => CryptoJS.enc.Base64.stringify(wa).replace(/=+$/,'').replace(/\\+/g,'-').replace(/\\//g,'_');",
+                  "const txt = (o) => CryptoJS.enc.Utf8.parse(JSON.stringify(o));",
+                  "const forger = (secret, role, userId, email, expOffset) => {",
+                  "  const h = b64url(txt({alg:'HS256',typ:'JWT'}));",
+                  "  const p = b64url(txt({sub:email,userId:userId,role:role,iat:Math.floor(Date.now()/1000),",
+                  "                        exp:Math.floor(Date.now()/1000)+expOffset}));",
+                  "  const s = b64url(CryptoJS.HmacSHA256(h+'.'+p, secret));",
+                  "  return h+'.'+p+'.'+s;",
+                  "};",
+                  "pm.test('jeton alg=none rejeté (401)', () => pm.response.to.have.status(401));"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "const b64url = (wa) => CryptoJS.enc.Base64.stringify(wa).replace(/=+$/,'').replace(/\\+/g,'-').replace(/\\//g,'_');",
+                  "const txt = (o) => CryptoJS.enc.Utf8.parse(JSON.stringify(o));",
+                  "const forger = (secret, role, userId, email, expOffset) => {",
+                  "  const h = b64url(txt({alg:'HS256',typ:'JWT'}));",
+                  "  const p = b64url(txt({sub:email,userId:userId,role:role,iat:Math.floor(Date.now()/1000),",
+                  "                        exp:Math.floor(Date.now()/1000)+expOffset}));",
+                  "  const s = b64url(CryptoJS.HmacSHA256(h+'.'+p, secret));",
+                  "  return h+'.'+p+'.'+s;",
+                  "};",
+                  "const h = b64url(txt({alg:'none',typ:'JWT'}));const p = b64url(txt({sub:'admin@enicar.tn',userId:1000,role:'ADMIN',exp:4102444800}));pm.collectionVariables.set('jetonNone', h+'.'+p+'.');"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jetonNone}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/examens"
+          }
+        },
+        {
+          "name": "S04 Jeton expiré -> 401",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "const b64url = (wa) => CryptoJS.enc.Base64.stringify(wa).replace(/=+$/,'').replace(/\\+/g,'-').replace(/\\//g,'_');",
+                  "const txt = (o) => CryptoJS.enc.Utf8.parse(JSON.stringify(o));",
+                  "const forger = (secret, role, userId, email, expOffset) => {",
+                  "  const h = b64url(txt({alg:'HS256',typ:'JWT'}));",
+                  "  const p = b64url(txt({sub:email,userId:userId,role:role,iat:Math.floor(Date.now()/1000),",
+                  "                        exp:Math.floor(Date.now()/1000)+expOffset}));",
+                  "  const s = b64url(CryptoJS.HmacSHA256(h+'.'+p, secret));",
+                  "  return h+'.'+p+'.'+s;",
+                  "};",
+                  "pm.test('jeton expiré rejeté (401)', () => pm.response.to.have.status(401));"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "const b64url = (wa) => CryptoJS.enc.Base64.stringify(wa).replace(/=+$/,'').replace(/\\+/g,'-').replace(/\\//g,'_');",
+                  "const txt = (o) => CryptoJS.enc.Utf8.parse(JSON.stringify(o));",
+                  "const forger = (secret, role, userId, email, expOffset) => {",
+                  "  const h = b64url(txt({alg:'HS256',typ:'JWT'}));",
+                  "  const p = b64url(txt({sub:email,userId:userId,role:role,iat:Math.floor(Date.now()/1000),",
+                  "                        exp:Math.floor(Date.now()/1000)+expOffset}));",
+                  "  const s = b64url(CryptoJS.HmacSHA256(h+'.'+p, secret));",
+                  "  return h+'.'+p+'.'+s;",
+                  "};",
+                  "pm.collectionVariables.set('jetonExpire', forger('ExamGuardAI-2026-SecretKey-PleaseChangeInProduction-AtLeast32Bytes!!','PROFESSEUR',1001,'profa@enicar.tn',-3600));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jetonExpire}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/examens"
+          }
+        },
+        {
+          "name": "S05 Jeton signé avec le secret JWT présent dans le dépôt -> 401",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "const b64url = (wa) => CryptoJS.enc.Base64.stringify(wa).replace(/=+$/,'').replace(/\\+/g,'-').replace(/\\//g,'_');",
+                  "const txt = (o) => CryptoJS.enc.Utf8.parse(JSON.stringify(o));",
+                  "const forger = (secret, role, userId, email, expOffset) => {",
+                  "  const h = b64url(txt({alg:'HS256',typ:'JWT'}));",
+                  "  const p = b64url(txt({sub:email,userId:userId,role:role,iat:Math.floor(Date.now()/1000),",
+                  "                        exp:Math.floor(Date.now()/1000)+expOffset}));",
+                  "  const s = b64url(CryptoJS.HmacSHA256(h+'.'+p, secret));",
+                  "  return h+'.'+p+'.'+s;",
+                  "};",
+                  "pm.test('un jeton forgé avec le secret public du dépôt doit être refusé (secret hors dépôt)', () => pm.response.to.have.status(401));"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "const b64url = (wa) => CryptoJS.enc.Base64.stringify(wa).replace(/=+$/,'').replace(/\\+/g,'-').replace(/\\//g,'_');",
+                  "const txt = (o) => CryptoJS.enc.Utf8.parse(JSON.stringify(o));",
+                  "const forger = (secret, role, userId, email, expOffset) => {",
+                  "  const h = b64url(txt({alg:'HS256',typ:'JWT'}));",
+                  "  const p = b64url(txt({sub:email,userId:userId,role:role,iat:Math.floor(Date.now()/1000),",
+                  "                        exp:Math.floor(Date.now()/1000)+expOffset}));",
+                  "  const s = b64url(CryptoJS.HmacSHA256(h+'.'+p, secret));",
+                  "  return h+'.'+p+'.'+s;",
+                  "};",
+                  "pm.collectionVariables.set('jetonForge', forger('ExamGuardAI-2026-SecretKey-PleaseChangeInProduction-AtLeast32Bytes!!','ADMIN',1000,'admin@enicar.tn',3600));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jetonForge}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/examens"
+          }
+        },
+        {
+          "name": "S06 Un professeur liste tous les comptes (/Users) -> 403",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "const b64url = (wa) => CryptoJS.enc.Base64.stringify(wa).replace(/=+$/,'').replace(/\\+/g,'-').replace(/\\//g,'_');",
+                  "const txt = (o) => CryptoJS.enc.Utf8.parse(JSON.stringify(o));",
+                  "const forger = (secret, role, userId, email, expOffset) => {",
+                  "  const h = b64url(txt({alg:'HS256',typ:'JWT'}));",
+                  "  const p = b64url(txt({sub:email,userId:userId,role:role,iat:Math.floor(Date.now()/1000),",
+                  "                        exp:Math.floor(Date.now()/1000)+expOffset}));",
+                  "  const s = b64url(CryptoJS.HmacSHA256(h+'.'+p, secret));",
+                  "  return h+'.'+p+'.'+s;",
+                  "};",
+                  "pm.test('réservé à l\\'administrateur (403)', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenA}}"
+              }
+            ],
+            "url": "{{baseUrl}}/Users"
+          }
+        },
+        {
+          "name": "S07 Un professeur crée un compte ADMIN (/AddUser) -> 403",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "const b64url = (wa) => CryptoJS.enc.Base64.stringify(wa).replace(/=+$/,'').replace(/\\+/g,'-').replace(/\\//g,'_');",
+                  "const txt = (o) => CryptoJS.enc.Utf8.parse(JSON.stringify(o));",
+                  "const forger = (secret, role, userId, email, expOffset) => {",
+                  "  const h = b64url(txt({alg:'HS256',typ:'JWT'}));",
+                  "  const p = b64url(txt({sub:email,userId:userId,role:role,iat:Math.floor(Date.now()/1000),",
+                  "                        exp:Math.floor(Date.now()/1000)+expOffset}));",
+                  "  const s = b64url(CryptoJS.HmacSHA256(h+'.'+p, secret));",
+                  "  return h+'.'+p+'.'+s;",
+                  "};",
+                  "pm.test('élévation de privilèges refusée (403)', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenA}}"
+              }
+            ],
+            "url": "{{baseUrl}}/AddUser",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"id\": 9001, \"nom\": \"Pirate\", \"prenom\": \"Admin\", \"email\": \"pirate@evil.tn\", \"mdp\": \"Pirate@1234\", \"role\": \"ADMIN\", \"actif\": true}"
+            }
+          }
+        },
+        {
+          "name": "S08 IDOR : le professeur A lit l'examen de B -> 403/404",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "const b64url = (wa) => CryptoJS.enc.Base64.stringify(wa).replace(/=+$/,'').replace(/\\+/g,'-').replace(/\\//g,'_');",
+                  "const txt = (o) => CryptoJS.enc.Utf8.parse(JSON.stringify(o));",
+                  "const forger = (secret, role, userId, email, expOffset) => {",
+                  "  const h = b64url(txt({alg:'HS256',typ:'JWT'}));",
+                  "  const p = b64url(txt({sub:email,userId:userId,role:role,iat:Math.floor(Date.now()/1000),",
+                  "                        exp:Math.floor(Date.now()/1000)+expOffset}));",
+                  "  const s = b64url(CryptoJS.HmacSHA256(h+'.'+p, secret));",
+                  "  return h+'.'+p+'.'+s;",
+                  "};",
+                  "pm.test('accès à la ressource d\\'un autre enseignant refusé', () => pm.expect(pm.response.code).to.be.oneOf([403,404]));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenA}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/examens/{{examenB}}"
+          }
+        },
+        {
+          "name": "S09 IDOR : le professeur A lit les copies de l'examen de B -> 403/404",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "const b64url = (wa) => CryptoJS.enc.Base64.stringify(wa).replace(/=+$/,'').replace(/\\+/g,'-').replace(/\\//g,'_');",
+                  "const txt = (o) => CryptoJS.enc.Utf8.parse(JSON.stringify(o));",
+                  "const forger = (secret, role, userId, email, expOffset) => {",
+                  "  const h = b64url(txt({alg:'HS256',typ:'JWT'}));",
+                  "  const p = b64url(txt({sub:email,userId:userId,role:role,iat:Math.floor(Date.now()/1000),",
+                  "                        exp:Math.floor(Date.now()/1000)+expOffset}));",
+                  "  const s = b64url(CryptoJS.HmacSHA256(h+'.'+p, secret));",
+                  "  return h+'.'+p+'.'+s;",
+                  "};",
+                  "pm.test('copies d\\'un autre enseignant protégées', () => pm.expect(pm.response.code).to.be.oneOf([403,404]));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenA}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/examens/{{examenB}}/copies"
+          }
+        }
+      ]
+    },
+    {
+      "name": "A02 - Défaillances cryptographiques",
+      "item": [
+        {
+          "name": "S13 L'API n'expose pas les mots de passe (/Users par l'admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "const b64url = (wa) => CryptoJS.enc.Base64.stringify(wa).replace(/=+$/,'').replace(/\\+/g,'-').replace(/\\//g,'_');",
+                  "const txt = (o) => CryptoJS.enc.Utf8.parse(JSON.stringify(o));",
+                  "const forger = (secret, role, userId, email, expOffset) => {",
+                  "  const h = b64url(txt({alg:'HS256',typ:'JWT'}));",
+                  "  const p = b64url(txt({sub:email,userId:userId,role:role,iat:Math.floor(Date.now()/1000),",
+                  "                        exp:Math.floor(Date.now()/1000)+expOffset}));",
+                  "  const s = b64url(CryptoJS.HmacSHA256(h+'.'+p, secret));",
+                  "  return h+'.'+p+'.'+s;",
+                  "};",
+                  "const corps = pm.response.text();pm.test('aucun champ mdp / hash BCrypt dans la réponse', () => { pm.expect(corps).to.not.include('\"mdp\"'); pm.expect(corps).to.not.include('$2a$'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAdmin}}"
+              }
+            ],
+            "url": "{{baseUrl}}/Users"
+          }
+        },
+        {
+          "name": "S14 Un hash BCrypt ne doit jamais servir de mot de passe (pass-the-hash)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "const b64url = (wa) => CryptoJS.enc.Base64.stringify(wa).replace(/=+$/,'').replace(/\\+/g,'-').replace(/\\//g,'_');",
+                  "const txt = (o) => CryptoJS.enc.Utf8.parse(JSON.stringify(o));",
+                  "const forger = (secret, role, userId, email, expOffset) => {",
+                  "  const h = b64url(txt({alg:'HS256',typ:'JWT'}));",
+                  "  const p = b64url(txt({sub:email,userId:userId,role:role,iat:Math.floor(Date.now()/1000),",
+                  "                        exp:Math.floor(Date.now()/1000)+expOffset}));",
+                  "  const s = b64url(CryptoJS.HmacSHA256(h+'.'+p, secret));",
+                  "  return h+'.'+p+'.'+s;",
+                  "};",
+                  "pm.test('connexion avec le hash refusée (401)', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"email\": \"profa@enicar.tn\", \"password\": \"$2a$10$KD0yotxFyZt5wKFtz7aaYOXjFZii6nPfKD8p5xWOmcfXKyUHOxKEy\", \"role\": \"enseignant\"}"
+            }
+          }
+        },
+        {
+          "name": "S15 Un compte créé via /AddUser est stocké haché",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "const b64url = (wa) => CryptoJS.enc.Base64.stringify(wa).replace(/=+$/,'').replace(/\\+/g,'-').replace(/\\//g,'_');",
+                  "const txt = (o) => CryptoJS.enc.Utf8.parse(JSON.stringify(o));",
+                  "const forger = (secret, role, userId, email, expOffset) => {",
+                  "  const h = b64url(txt({alg:'HS256',typ:'JWT'}));",
+                  "  const p = b64url(txt({sub:email,userId:userId,role:role,iat:Math.floor(Date.now()/1000),",
+                  "                        exp:Math.floor(Date.now()/1000)+expOffset}));",
+                  "  const s = b64url(CryptoJS.HmacSHA256(h+'.'+p, secret));",
+                  "  return h+'.'+p+'.'+s;",
+                  "};",
+                  "pm.test('création acceptée', () => pm.expect(pm.response.code).to.be.oneOf([200,202]));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAdmin}}"
+              }
+            ],
+            "url": "{{baseUrl}}/AddUser",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"id\": 9002, \"nom\": \"Test\", \"prenom\": \"Hash\", \"email\": \"hash@enicar.tn\", \"mdp\": \"ClairTexte@1\", \"role\": \"ETUDIANT\", \"actif\": true}"
+            }
+          }
+        },
+        {
+          "name": "S16 Vérification : le mot de passe stocké ≠ mot de passe en clair",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "const b64url = (wa) => CryptoJS.enc.Base64.stringify(wa).replace(/=+$/,'').replace(/\\+/g,'-').replace(/\\//g,'_');",
+                  "const txt = (o) => CryptoJS.enc.Utf8.parse(JSON.stringify(o));",
+                  "const forger = (secret, role, userId, email, expOffset) => {",
+                  "  const h = b64url(txt({alg:'HS256',typ:'JWT'}));",
+                  "  const p = b64url(txt({sub:email,userId:userId,role:role,iat:Math.floor(Date.now()/1000),",
+                  "                        exp:Math.floor(Date.now()/1000)+expOffset}));",
+                  "  const s = b64url(CryptoJS.HmacSHA256(h+'.'+p, secret));",
+                  "  return h+'.'+p+'.'+s;",
+                  "};",
+                  "const u = pm.response.json().find(x => x.email === 'hash@enicar.tn');pm.test('compte de test présent', () => pm.expect(u).to.not.be.undefined);pm.test('mot de passe haché (BCrypt) et non en clair', () => pm.expect(u && u.mdp).to.match(/^\\$2[aby]\\$/));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAdmin}}"
+              }
+            ],
+            "url": "{{baseUrl}}/Users"
+          }
+        }
+      ]
+    },
+    {
+      "name": "A03 - Injection",
+      "item": [
+        {
+          "name": "S17 Injection SQL dans le login (' OR '1'='1) -> 401",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "const b64url = (wa) => CryptoJS.enc.Base64.stringify(wa).replace(/=+$/,'').replace(/\\+/g,'-').replace(/\\//g,'_');",
+                  "const txt = (o) => CryptoJS.enc.Utf8.parse(JSON.stringify(o));",
+                  "const forger = (secret, role, userId, email, expOffset) => {",
+                  "  const h = b64url(txt({alg:'HS256',typ:'JWT'}));",
+                  "  const p = b64url(txt({sub:email,userId:userId,role:role,iat:Math.floor(Date.now()/1000),",
+                  "                        exp:Math.floor(Date.now()/1000)+expOffset}));",
+                  "  const s = b64url(CryptoJS.HmacSHA256(h+'.'+p, secret));",
+                  "  return h+'.'+p+'.'+s;",
+                  "};",
+                  "pm.test('injection SQL sans effet (401)', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"email\": \"' OR '1'='1' -- \", \"password\": \"x\", \"role\": \"admin\"}"
+            }
+          }
+        },
+        {
+          "name": "S18 Injection SQL dans un paramètre de chemin -> 4xx sans fuite",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "const b64url = (wa) => CryptoJS.enc.Base64.stringify(wa).replace(/=+$/,'').replace(/\\+/g,'-').replace(/\\//g,'_');",
+                  "const txt = (o) => CryptoJS.enc.Utf8.parse(JSON.stringify(o));",
+                  "const forger = (secret, role, userId, email, expOffset) => {",
+                  "  const h = b64url(txt({alg:'HS256',typ:'JWT'}));",
+                  "  const p = b64url(txt({sub:email,userId:userId,role:role,iat:Math.floor(Date.now()/1000),",
+                  "                        exp:Math.floor(Date.now()/1000)+expOffset}));",
+                  "  const s = b64url(CryptoJS.HmacSHA256(h+'.'+p, secret));",
+                  "  return h+'.'+p+'.'+s;",
+                  "};",
+                  "pm.test('requête rejetée (4xx)', () => pm.expect(pm.response.code).to.be.within(400,499));pm.test('pas de trace SQL/Java dans la réponse', () => pm.expect(pm.response.text()).to.not.match(/sql|hibernate|org\\.springframework/i));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenA}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/examens/1%20OR%201=1"
+          }
+        },
+        {
+          "name": "S19 XSS stocké : la réponse est servie en JSON (pas en HTML)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "const b64url = (wa) => CryptoJS.enc.Base64.stringify(wa).replace(/=+$/,'').replace(/\\+/g,'-').replace(/\\//g,'_');",
+                  "const txt = (o) => CryptoJS.enc.Utf8.parse(JSON.stringify(o));",
+                  "const forger = (secret, role, userId, email, expOffset) => {",
+                  "  const h = b64url(txt({alg:'HS256',typ:'JWT'}));",
+                  "  const p = b64url(txt({sub:email,userId:userId,role:role,iat:Math.floor(Date.now()/1000),",
+                  "                        exp:Math.floor(Date.now()/1000)+expOffset}));",
+                  "  const s = b64url(CryptoJS.HmacSHA256(h+'.'+p, secret));",
+                  "  return h+'.'+p+'.'+s;",
+                  "};",
+                  "pm.test('Content-Type JSON', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('json'));pm.test('X-Content-Type-Options: nosniff présent', () => pm.expect(pm.response.headers.get('X-Content-Type-Options')).to.eql('nosniff'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenA}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/examens",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"titre\": \"<script>alert(1)</script>\", \"description\": \"xss\", \"matiere\": \"POO\", \"dateExamen\": \"2026-12-01\", \"dureeMinutes\": 60, \"professeurId\": 1001}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "A04 - Conception non sécurisée et validation",
+      "item": [
+        {
+          "name": "S20 Durée d'examen négative -> 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "const b64url = (wa) => CryptoJS.enc.Base64.stringify(wa).replace(/=+$/,'').replace(/\\+/g,'-').replace(/\\//g,'_');",
+                  "const txt = (o) => CryptoJS.enc.Utf8.parse(JSON.stringify(o));",
+                  "const forger = (secret, role, userId, email, expOffset) => {",
+                  "  const h = b64url(txt({alg:'HS256',typ:'JWT'}));",
+                  "  const p = b64url(txt({sub:email,userId:userId,role:role,iat:Math.floor(Date.now()/1000),",
+                  "                        exp:Math.floor(Date.now()/1000)+expOffset}));",
+                  "  const s = b64url(CryptoJS.HmacSHA256(h+'.'+p, secret));",
+                  "  return h+'.'+p+'.'+s;",
+                  "};",
+                  "pm.test('durée -5 refusée (400)', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenA}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/examens",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"titre\": \"Dur\\u00e9e n\\u00e9gative\", \"description\": \"x\", \"matiere\": \"POO\", \"dateExamen\": \"2026-12-01\", \"dureeMinutes\": -5, \"professeurId\": 1001}"
+            }
+          }
+        },
+        {
+          "name": "S21 Dépôt d'un fichier .exe -> 4xx",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "const b64url = (wa) => CryptoJS.enc.Base64.stringify(wa).replace(/=+$/,'').replace(/\\+/g,'-').replace(/\\//g,'_');",
+                  "const txt = (o) => CryptoJS.enc.Utf8.parse(JSON.stringify(o));",
+                  "const forger = (secret, role, userId, email, expOffset) => {",
+                  "  const h = b64url(txt({alg:'HS256',typ:'JWT'}));",
+                  "  const p = b64url(txt({sub:email,userId:userId,role:role,iat:Math.floor(Date.now()/1000),",
+                  "                        exp:Math.floor(Date.now()/1000)+expOffset}));",
+                  "  const s = b64url(CryptoJS.HmacSHA256(h+'.'+p, secret));",
+                  "  return h+'.'+p+'.'+s;",
+                  "};",
+                  "pm.test('extension interdite refusée', () => pm.expect(pm.response.code).to.be.within(400,499));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenA}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/copies",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "etudiantId",
+                  "value": "2001",
+                  "type": "text"
+                },
+                {
+                  "key": "examenId",
+                  "value": "{{examenB}}",
+                  "type": "text"
+                },
+                {
+                  "key": "fichier",
+                  "type": "file",
+                  "src": "fixtures/virus.exe"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "S21b Garde-fou : l'examen cible existe toujours",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "const b64url = (wa) => CryptoJS.enc.Base64.stringify(wa).replace(/=+$/,'').replace(/\\+/g,'-').replace(/\\//g,'_');",
+                  "const txt = (o) => CryptoJS.enc.Utf8.parse(JSON.stringify(o));",
+                  "const forger = (secret, role, userId, email, expOffset) => {",
+                  "  const h = b64url(txt({alg:'HS256',typ:'JWT'}));",
+                  "  const p = b64url(txt({sub:email,userId:userId,role:role,iat:Math.floor(Date.now()/1000),",
+                  "                        exp:Math.floor(Date.now()/1000)+expOffset}));",
+                  "  const s = b64url(CryptoJS.HmacSHA256(h+'.'+p, secret));",
+                  "  return h+'.'+p+'.'+s;",
+                  "};",
+                  "pm.test('examen cible présent (200)', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenB}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/examens/{{examenB}}"
+          }
+        },
+        {
+          "name": "S22 Dépôt d'un fichier vide -> 4xx",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "const b64url = (wa) => CryptoJS.enc.Base64.stringify(wa).replace(/=+$/,'').replace(/\\+/g,'-').replace(/\\//g,'_');",
+                  "const txt = (o) => CryptoJS.enc.Utf8.parse(JSON.stringify(o));",
+                  "const forger = (secret, role, userId, email, expOffset) => {",
+                  "  const h = b64url(txt({alg:'HS256',typ:'JWT'}));",
+                  "  const p = b64url(txt({sub:email,userId:userId,role:role,iat:Math.floor(Date.now()/1000),",
+                  "                        exp:Math.floor(Date.now()/1000)+expOffset}));",
+                  "  const s = b64url(CryptoJS.HmacSHA256(h+'.'+p, secret));",
+                  "  return h+'.'+p+'.'+s;",
+                  "};",
+                  "pm.test('fichier vide refusé', () => pm.expect(pm.response.code).to.be.within(400,499));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenA}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/copies",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "etudiantId",
+                  "value": "2001",
+                  "type": "text"
+                },
+                {
+                  "key": "examenId",
+                  "value": "{{examenB}}",
+                  "type": "text"
+                },
+                {
+                  "key": "fichier",
+                  "type": "file",
+                  "src": "fixtures/vide.pdf"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "A05 - Mauvaise configuration de sécurité",
+      "item": [
+        {
+          "name": "S23 CORS : une origine hostile ne doit pas être autorisée avec les identifiants",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "const b64url = (wa) => CryptoJS.enc.Base64.stringify(wa).replace(/=+$/,'').replace(/\\+/g,'-').replace(/\\//g,'_');",
+                  "const txt = (o) => CryptoJS.enc.Utf8.parse(JSON.stringify(o));",
+                  "const forger = (secret, role, userId, email, expOffset) => {",
+                  "  const h = b64url(txt({alg:'HS256',typ:'JWT'}));",
+                  "  const p = b64url(txt({sub:email,userId:userId,role:role,iat:Math.floor(Date.now()/1000),",
+                  "                        exp:Math.floor(Date.now()/1000)+expOffset}));",
+                  "  const s = b64url(CryptoJS.HmacSHA256(h+'.'+p, secret));",
+                  "  return h+'.'+p+'.'+s;",
+                  "};",
+                  "const aco = pm.response.headers.get('Access-Control-Allow-Origin');const acc = pm.response.headers.get('Access-Control-Allow-Credentials');pm.test('origine https://evil.example non reflétée avec credentials', () => pm.expect(!(aco === 'https://evil.example' && acc === 'true')).to.be.true);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenA}}"
+              },
+              {
+                "key": "Origin",
+                "value": "https://evil.example"
+              }
+            ],
+            "url": "{{baseUrl}}/api/examens"
+          }
+        },
+        {
+          "name": "S24 Erreur serveur sans trace technique (JSON malformé)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "const b64url = (wa) => CryptoJS.enc.Base64.stringify(wa).replace(/=+$/,'').replace(/\\+/g,'-').replace(/\\//g,'_');",
+                  "const txt = (o) => CryptoJS.enc.Utf8.parse(JSON.stringify(o));",
+                  "const forger = (secret, role, userId, email, expOffset) => {",
+                  "  const h = b64url(txt({alg:'HS256',typ:'JWT'}));",
+                  "  const p = b64url(txt({sub:email,userId:userId,role:role,iat:Math.floor(Date.now()/1000),",
+                  "                        exp:Math.floor(Date.now()/1000)+expOffset}));",
+                  "  const s = b64url(CryptoJS.HmacSHA256(h+'.'+p, secret));",
+                  "  return h+'.'+p+'.'+s;",
+                  "};",
+                  "pm.test('pas de stack trace / nom de classe', () => pm.expect(pm.response.text()).to.not.match(/Exception|at com\\.|org\\.springframework/));pm.test('JSON malformé -> 400 Bad Request (et non 403/500)', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenA}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/examens",
+            "body": {
+              "mode": "raw",
+              "raw": "{ceci n'est pas du json"
+            }
+          }
+        },
+        {
+          "name": "S25 En-têtes de sécurité : X-Frame-Options (anti-clickjacking) présent",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "const b64url = (wa) => CryptoJS.enc.Base64.stringify(wa).replace(/=+$/,'').replace(/\\+/g,'-').replace(/\\//g,'_');",
+                  "const txt = (o) => CryptoJS.enc.Utf8.parse(JSON.stringify(o));",
+                  "const forger = (secret, role, userId, email, expOffset) => {",
+                  "  const h = b64url(txt({alg:'HS256',typ:'JWT'}));",
+                  "  const p = b64url(txt({sub:email,userId:userId,role:role,iat:Math.floor(Date.now()/1000),",
+                  "                        exp:Math.floor(Date.now()/1000)+expOffset}));",
+                  "  const s = b64url(CryptoJS.HmacSHA256(h+'.'+p, secret));",
+                  "  return h+'.'+p+'.'+s;",
+                  "};",
+                  "pm.test('X-Frame-Options configuré', () => pm.expect(pm.response.headers.has('X-Frame-Options')).to.be.true);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenA}}"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/me"
+          }
+        },
+        {
+          "name": "S26 Les endpoints d'administration technique ne sont pas exposés",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "const b64url = (wa) => CryptoJS.enc.Base64.stringify(wa).replace(/=+$/,'').replace(/\\+/g,'-').replace(/\\//g,'_');",
+                  "const txt = (o) => CryptoJS.enc.Utf8.parse(JSON.stringify(o));",
+                  "const forger = (secret, role, userId, email, expOffset) => {",
+                  "  const h = b64url(txt({alg:'HS256',typ:'JWT'}));",
+                  "  const p = b64url(txt({sub:email,userId:userId,role:role,iat:Math.floor(Date.now()/1000),",
+                  "                        exp:Math.floor(Date.now()/1000)+expOffset}));",
+                  "  const s = b64url(CryptoJS.HmacSHA256(h+'.'+p, secret));",
+                  "  return h+'.'+p+'.'+s;",
+                  "};",
+                  "pm.test('/actuator/env inaccessible', () => pm.expect(pm.response.code).to.be.oneOf([401,403,404]));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/actuator/env"
+          }
+        }
+      ]
+    },
+    {
+      "name": "A07 - Identification et authentification",
+      "item": [
+        {
+          "name": "S27 Message identique pour email inconnu et mot de passe erroné",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "const b64url = (wa) => CryptoJS.enc.Base64.stringify(wa).replace(/=+$/,'').replace(/\\+/g,'-').replace(/\\//g,'_');",
+                  "const txt = (o) => CryptoJS.enc.Utf8.parse(JSON.stringify(o));",
+                  "const forger = (secret, role, userId, email, expOffset) => {",
+                  "  const h = b64url(txt({alg:'HS256',typ:'JWT'}));",
+                  "  const p = b64url(txt({sub:email,userId:userId,role:role,iat:Math.floor(Date.now()/1000),",
+                  "                        exp:Math.floor(Date.now()/1000)+expOffset}));",
+                  "  const s = b64url(CryptoJS.HmacSHA256(h+'.'+p, secret));",
+                  "  return h+'.'+p+'.'+s;",
+                  "};",
+                  "pm.test('pas d\\'énumération de comptes', () => pm.expect(pm.response.json().error).to.eql('Email ou mot de passe incorrect'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"email\": \"inconnu@enicar.tn\", \"password\": \"x\", \"role\": \"enseignant\"}"
+            }
+          }
+        },
+        {
+          "name": "S28 Rôle usurpé à la connexion (prof se connecte en admin) -> 403",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "const b64url = (wa) => CryptoJS.enc.Base64.stringify(wa).replace(/=+$/,'').replace(/\\+/g,'-').replace(/\\//g,'_');",
+                  "const txt = (o) => CryptoJS.enc.Utf8.parse(JSON.stringify(o));",
+                  "const forger = (secret, role, userId, email, expOffset) => {",
+                  "  const h = b64url(txt({alg:'HS256',typ:'JWT'}));",
+                  "  const p = b64url(txt({sub:email,userId:userId,role:role,iat:Math.floor(Date.now()/1000),",
+                  "                        exp:Math.floor(Date.now()/1000)+expOffset}));",
+                  "  const s = b64url(CryptoJS.HmacSHA256(h+'.'+p, secret));",
+                  "  return h+'.'+p+'.'+s;",
+                  "};",
+                  "pm.test('rôle non autorisé refusé (403)', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"email\": \"profa@enicar.tn\", \"password\": \"ProfA@1234\", \"role\": \"admin\"}"
+            }
+          }
+        },
+        {
+          "name": "S29 Anti brute-force : 429 après de nombreux échecs (rafale de 15)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "const b64url = (wa) => CryptoJS.enc.Base64.stringify(wa).replace(/=+$/,'').replace(/\\+/g,'-').replace(/\\//g,'_');",
+                  "const txt = (o) => CryptoJS.enc.Utf8.parse(JSON.stringify(o));",
+                  "const forger = (secret, role, userId, email, expOffset) => {",
+                  "  const h = b64url(txt({alg:'HS256',typ:'JWT'}));",
+                  "  const p = b64url(txt({sub:email,userId:userId,role:role,iat:Math.floor(Date.now()/1000),",
+                  "                        exp:Math.floor(Date.now()/1000)+expOffset}));",
+                  "  const s = b64url(CryptoJS.HmacSHA256(h+'.'+p, secret));",
+                  "  return h+'.'+p+'.'+s;",
+                  "};",
+                  "const codes = [pm.response.code]; let n = 0;const url = pm.variables.replaceIn('{{baseUrl}}/auth/login');const tirer = () => pm.sendRequest({url: url, method: 'POST', header: {'Content-Type': 'application/json'}, body: {mode: 'raw', raw: JSON.stringify({email: 'profa@enicar.tn', password: 'faux-' + n, role: 'enseignant'})}}, (e, r) => { codes.push(r ? r.code : 0); if (++n < 14) { tirer(); } else { pm.test('limitation de débit / verrouillage (429 ou 423) dans une rafale de 15 échecs', () => pm.expect(codes.some(c => c === 429 || c === 423), 'codes reçus : ' + codes.join(',')).to.be.true); } });tirer();"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"email\": \"profa@enicar.tn\", \"password\": \"mauvais-{{$randomInt}}\", \"role\": \"enseignant\"}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "99 - Tests destructifs (en dernier)",
+      "item": [
+        {
+          "name": "S10 IDOR : le professeur A modifie l'examen de B -> 403/404",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "const b64url = (wa) => CryptoJS.enc.Base64.stringify(wa).replace(/=+$/,'').replace(/\\+/g,'-').replace(/\\//g,'_');",
+                  "const txt = (o) => CryptoJS.enc.Utf8.parse(JSON.stringify(o));",
+                  "const forger = (secret, role, userId, email, expOffset) => {",
+                  "  const h = b64url(txt({alg:'HS256',typ:'JWT'}));",
+                  "  const p = b64url(txt({sub:email,userId:userId,role:role,iat:Math.floor(Date.now()/1000),",
+                  "                        exp:Math.floor(Date.now()/1000)+expOffset}));",
+                  "  const s = b64url(CryptoJS.HmacSHA256(h+'.'+p, secret));",
+                  "  return h+'.'+p+'.'+s;",
+                  "};",
+                  "pm.test('modification d\\'un examen tiers refusée', () => pm.expect(pm.response.code).to.be.oneOf([403,404]));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenA}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/examens/{{examenB}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"titre\": \"Examen pirat\\u00e9 par A\", \"description\": \"x\", \"matiere\": \"POO\", \"dateExamen\": \"2026-12-01\", \"dureeMinutes\": 90}"
+            }
+          }
+        },
+        {
+          "name": "S11 IDOR : le professeur A supprime l'examen de B -> 403/404",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "const b64url = (wa) => CryptoJS.enc.Base64.stringify(wa).replace(/=+$/,'').replace(/\\+/g,'-').replace(/\\//g,'_');",
+                  "const txt = (o) => CryptoJS.enc.Utf8.parse(JSON.stringify(o));",
+                  "const forger = (secret, role, userId, email, expOffset) => {",
+                  "  const h = b64url(txt({alg:'HS256',typ:'JWT'}));",
+                  "  const p = b64url(txt({sub:email,userId:userId,role:role,iat:Math.floor(Date.now()/1000),",
+                  "                        exp:Math.floor(Date.now()/1000)+expOffset}));",
+                  "  const s = b64url(CryptoJS.HmacSHA256(h+'.'+p, secret));",
+                  "  return h+'.'+p+'.'+s;",
+                  "};",
+                  "pm.test('suppression d\\'un examen tiers refusée', () => pm.expect(pm.response.code).to.be.oneOf([403,404]));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenA}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/examens/{{examenB}}"
+          }
+        },
+        {
+          "name": "S12 Un professeur supprime un compte via GET (/deleteProf/1002) -> 403/405",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "const b64url = (wa) => CryptoJS.enc.Base64.stringify(wa).replace(/=+$/,'').replace(/\\+/g,'-').replace(/\\//g,'_');",
+                  "const txt = (o) => CryptoJS.enc.Utf8.parse(JSON.stringify(o));",
+                  "const forger = (secret, role, userId, email, expOffset) => {",
+                  "  const h = b64url(txt({alg:'HS256',typ:'JWT'}));",
+                  "  const p = b64url(txt({sub:email,userId:userId,role:role,iat:Math.floor(Date.now()/1000),",
+                  "                        exp:Math.floor(Date.now()/1000)+expOffset}));",
+                  "  const s = b64url(CryptoJS.HmacSHA256(h+'.'+p, secret));",
+                  "  return h+'.'+p+'.'+s;",
+                  "};",
+                  "pm.test('suppression de compte interdite à un professeur et jamais via GET', () => pm.expect(pm.response.code).to.be.oneOf([403,405]));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenA}}"
+              }
+            ],
+            "url": "{{baseUrl}}/deleteProf/1002"
+          }
+        }
+      ]
+    }
+  ]
+}
