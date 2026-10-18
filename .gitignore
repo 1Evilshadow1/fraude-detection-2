@@ -52,3 +52,7 @@ __pycache__/
 Back/tests/coverage.xml
 .pytest_cache/
 __pycache__/
+docs/qualite/preuves/logs/spring-run.log
+docs/qualite/preuves/logs/flask-run.log
+uploads/
+Back/target/
