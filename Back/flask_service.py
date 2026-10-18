@@ -165,6 +165,41 @@ def extract_text(nom: str, chemin: str, contenu: str, client: OpenAI) -> str:  #
 
     return ""
 
+MAX_CHARS_PROMPT = 3000   # longueur max du texte d'une copie envoyé au LLM
+
+
+def truncate_text(text: str, limit: int = MAX_CHARS_PROMPT) -> str:
+    """Tronque le texte d'une copie à `limit` caractères avant l'envoi au LLM."""
+    return text[:limit]
+
+
+def generate_pairs(ids: list) -> list:
+    """Génère toutes les paires distinctes (i, j) avec i avant j : N*(N-1)/2 paires."""
+    return list(combinations(ids, 2))
+
+
+def parse_llm_response(raw: str) -> dict:
+    """Extrait le JSON de la réponse brute du LLM (retire les balises ```json éventuelles).
+    Si la réponse n'est pas un JSON valide, renvoie un résultat de repli (score 0)."""
+    raw = raw.strip()
+    if raw.startswith("```"):
+        raw = raw.split("```")[1]
+        if raw.startswith("json"):
+            raw = raw[4:]
+    raw = raw.strip()
+
+    try:
+        return json.loads(raw)
+    except json.JSONDecodeError:
+        return {
+            "similarity_score": 0,
+            "fraud_indicators": ["Impossible de parser la réponse IA."],
+            "unique_differences": [],
+            "verdict": raw,
+            "most_suspicious_sections": "None"
+        }
+
+
 #   Compare deux copies et retourne un dict de résultats
 def compare_pair(nom_a: str, texte_a: str, copie_a_id: str, nom_b: str, texte_b: str, copie_b_id: str, client: OpenAI) -> dict:
 
@@ -173,10 +208,10 @@ def compare_pair(nom_a: str, texte_a: str, copie_a_id: str, nom_b: str, texte_b:
 Voici les réponses extraites de deux examens d'étudiants. Analyse-les attentivement et détermine la probabilité que l'un ait copié sur l'autre.
 
 === Examen de {nom_a} ===
-{texte_a[:3000]}
+{truncate_text(texte_a)}
 
 === Examen de {nom_b} ===
-{texte_b[:3000]}
+{truncate_text(texte_b)}
 
 Réponds UNIQUEMENT avec un objet JSON valide dans ce format exact (pas de markdown, pas d'explication en dehors du JSON). Tous les textes doivent être en français :
 {{
@@ -192,23 +227,7 @@ Réponds UNIQUEMENT avec un objet JSON valide dans ce format exact (pas de markd
         messages=[{"role": "user", "content": prompt}]
     )
 
-    raw = resp.choices[0].message.content.strip()
-    if raw.startswith("```"):
-        raw = raw.split("```")[1]
-        if raw.startswith("json"):
-            raw = raw[4:]
-    raw = raw.strip()
-
-    try:
-        result = json.loads(raw)
-    except json.JSONDecodeError:
-        result = {
-            "similarity_score": 0,
-            "fraud_indicators": ["Impossible de parser la réponse IA."],
-            "unique_differences": [],
-            "verdict": raw,
-            "most_suspicious_sections": "None"
-        }
+    result = parse_llm_response(resp.choices[0].message.content)
 
     score = result.get("similarity_score", 0)
     result["etudiantA"]              = nom_a
@@ -298,7 +317,7 @@ def analyser():
 
     # ── Étape 2 : Comparaison pairwise ────────────────────────────────────────
     ids = list(textes.keys())
-    paires = list(combinations(ids, 2))
+    paires = generate_pairs(ids)
     app.logger.info(f"Comparaison de {len(paires)} paire(s)...")
 
     resultats = []
