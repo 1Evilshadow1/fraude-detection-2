@@ -1,0 +1,101 @@
+....................FFF..FFF................F.FF.FF..F...                [100%]
+================================== FAILURES ===================================
+E   AssertionError: assert '\U0001f7e2 Tr\xe8s faible' != '\U0001f7e2 Tr\xe8s faible'
+D:\\3_ENICAR\\fraude-detection-2\\Back\\tests\\test_t20_parse_reponse_llm.py:67: AssertionError: assert '\U0001f7e2 Tr\xe8s faible' != '\U0001f7e2 Tr\xe8s faible'
+E   AssertionError: assert '\U0001f7e2 Tr\xe8s faible' != '\U0001f7e2 Tr\xe8s faible'
+D:\\3_ENICAR\\fraude-detection-2\\Back\\tests\\test_t20_parse_reponse_llm.py:67: AssertionError: assert '\U0001f7e2 Tr\xe8s faible' != '\U0001f7e2 Tr\xe8s faible'
+E   assert 150 <= 100
+D:\3_ENICAR\fraude-detection-2\Back\tests\test_t20_parse_reponse_llm.py:76: assert 150 <= 100
+E   AssertionError: assert (False)
+     +  where False = isinstance(None, str)
+     +    where None = <built-in method get of dict object at 0x00000133AFFCFB00>('verdict')
+     +      where <built-in method get of dict object at 0x00000133AFFCFB00> = {'similarity_score': 60, 'etudiantA': 'Alice', 'etudiantB': 'Bob', 'copieAId': 1, ...}.get
+D:\3_ENICAR\fraude-detection-2\Back\tests\test_t20_parse_reponse_llm.py:101: AssertionError: assert (False)
+E   AttributeError: 'list' object has no attribute 'get'
+D:\3_ENICAR\fraude-detection-2\Back\flask_service.py:232: AttributeError: 'list' object has no attribute 'get'
+E   TypeError: '<=' not supported between instances of 'int' and 'str'
+D:\3_ENICAR\fraude-detection-2\Back\flask_service.py:61: TypeError: '<=' not supported between instances of 'int' and 'str'
+E   assert 0 == 1
+D:\3_ENICAR\fraude-detection-2\Back\tests\test_t24_paires.py:63: assert 0 == 1
+E   assert (False)
+     +  where False = <WrapperTestResponse streamed [500 INTERNAL SERVER ERROR]>.is_json
+------------------------------ Captured log call ------------------------------
+ERROR    flask_service:app.py:838 Exception on /analyser [POST]
+Traceback (most recent call last):
+  File "D:\3_ENICAR\fraude-detection-2\Back\.venv\Lib\site-packages\flask\app.py", line 1473, in wsgi_app
+    response = self.full_dispatch_request()
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\3_ENICAR\fraude-detection-2\Back\.venv\Lib\site-packages\flask\app.py", line 882, in full_dispatch_request
+    rv = self.handle_user_exception(e)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\3_ENICAR\fraude-detection-2\Back\.venv\Lib\site-packages\flask\app.py", line 880, in full_dispatch_request
+    rv = self.dispatch_request()
+         ^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\3_ENICAR\fraude-detection-2\Back\.venv\Lib\site-packages\flask\app.py", line 865, in dispatch_request
+    return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\3_ENICAR\fraude-detection-2\Back\flask_service.py", line 327, in analyser
+    res = compare_pair(
+          ^^^^^^^^^^^^^
+  File "D:\3_ENICAR\fraude-detection-2\Back\flask_service.py", line 225, in compare_pair
+    resp = client.chat.completions.create(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\3_ENICAR\fraude-detection-2\Back\tests\conftest.py", line 26, in _create
+    raise reply
+openai.RateLimitError: HTTP 429
+D:\3_ENICAR\fraude-detection-2\Back\tests\test_t28_robustesse.py:41: assert (False)
+E   assert (False)
+     +  where False = <WrapperTestResponse streamed [500 INTERNAL SERVER ERROR]>.is_json
+------------------------------ Captured log call ------------------------------
+ERROR    flask_service:app.py:838 Exception on /analyser [POST]
+Traceback (most recent call last):
+  File "D:\3_ENICAR\fraude-detection-2\Back\.venv\Lib\site-packages\flask\app.py", line 1473, in wsgi_app
+    response = self.full_dispatch_request()
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\3_ENICAR\fraude-detection-2\Back\.venv\Lib\site-packages\flask\app.py", line 882, in full_dispatch_request
+    rv = self.handle_user_exception(e)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\3_ENICAR\fraude-detection-2\Back\.venv\Lib\site-packages\flask\app.py", line 880, in full_dispatch_request
+    rv = self.dispatch_request()
+         ^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\3_ENICAR\fraude-detection-2\Back\.venv\Lib\site-packages\flask\app.py", line 865, in dispatch_request
+    return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\3_ENICAR\fraude-detection-2\Back\flask_service.py", line 327, in analyser
+    res = compare_pair(
+          ^^^^^^^^^^^^^
+  File "D:\3_ENICAR\fraude-detection-2\Back\flask_service.py", line 225, in compare_pair
+    resp = client.chat.completions.create(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\3_ENICAR\fraude-detection-2\Back\tests\conftest.py", line 26, in _create
+    raise reply
+openai.InternalServerError: HTTP 503
+D:\3_ENICAR\fraude-detection-2\Back\tests\test_t28_robustesse.py:41: assert (False)
+E   AssertionError: assert 600.0 <= 120
+     +  where 600.0 = float(600)
+     +    where 600 = getattr(Timeout(connect=5.0, read=600, write=600, pool=600), 'read', Timeout(connect=5.0, read=600, write=600, pool=600))
+     +      where Timeout(connect=5.0, read=600, write=600, pool=600) = <openai.OpenAI object at 0x00000133B0011250>.timeout
+     +      and   Timeout(connect=5.0, read=600, write=600, pool=600) = <openai.OpenAI object at 0x00000133B0011250>.timeout
+D:\3_ENICAR\fraude-detection-2\Back\tests\test_t28_robustesse.py:57: AssertionError: assert 600.0 <= 120
+E   AttributeError: 'NoneType' object has no attribute 'strip'
+D:\3_ENICAR\fraude-detection-2\Back\flask_service.py:184: AttributeError: 'NoneType' object has no attribute 'strip'
+E   assert (200 == 400 or [{'model': 'n...un\'>"\n}'}]}] == []
+     +  where 200 = <WrapperTestResponse streamed [200 OK]>.status_code
+      
+      Left contains one more item: {'model': 'nvidia/nemotron-nano-12b-v2-vl:free', 'messages': [{'role': 'user', 'content': 'Tu es un expert en détectio...agraphe de conclusion en français>",\n  "most_suspicious_sections": "<texte suspect correspondant ou \'Aucun\'>"\n}'}]}
+      Use -v to get more diff)
+D:\3_ENICAR\fraude-detection-2\Back\tests\test_t28_robustesse.py:95: assert (200 == 400 or [{'model': 'n...un\'>"\n}'}]}] == []
+=========================== short test summary info ===========================
+FAILED tests/test_t20_parse_reponse_llm.py::test_paire_non_analysee_ne_doit_pas_etre_classee_tres_faible[{"similarity_score": 85, "fraud_ind]
+FAILED tests/test_t20_parse_reponse_llm.py::test_paire_non_analysee_ne_doit_pas_etre_classee_tres_faible[texte libre]
+FAILED tests/test_t20_parse_reponse_llm.py::test_score_150_est_rejete_ou_ramene_entre_0_et_100
+FAILED tests/test_t20_parse_reponse_llm.py::test_json_sans_verdict_recoit_un_verdict_par_defaut
+FAILED tests/test_t20_parse_reponse_llm.py::test_json_valide_mais_liste_est_gere_sans_exception
+FAILED tests/test_t20_parse_reponse_llm.py::test_score_en_chaine_est_gere_sans_exception
+FAILED tests/test_t24_paires.py::test_copies_sans_identifiant_sont_quand_meme_comparees
+FAILED tests/test_t28_robustesse.py::test_erreur_llm_renvoie_un_json_d_erreur_propre[429-rate-limit]
+FAILED tests/test_t28_robustesse.py::test_erreur_llm_renvoie_un_json_d_erreur_propre[503-indisponible]
+FAILED tests/test_t28_robustesse.py::test_delai_d_attente_du_client_openai_est_borne_a_120s_au_plus
+FAILED tests/test_t28_robustesse.py::test_reponse_llm_vide_none_n_entraine_pas_d_exception
+FAILED tests/test_t28_robustesse.py::test_copie_vide_ne_doit_pas_etre_comparee_silencieusement
+12 failed, 45 passed in 0.87s

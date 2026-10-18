@@ -1,0 +1,11 @@
+Type de paire  Essai  Score  Niveau de risque    Attendu
+------------------------------------------------------------------------------
+Identiques     1      ERREUR HTTP Error 500: INTERNAL SERVER ERRORrisque maximal (>= 85)
+Identiques     2      ERREUR HTTP Error 500: INTERNAL SERVER ERRORrisque maximal (>= 85)
+Identiques     3      ERREUR HTTP Error 500: INTERNAL SERVER ERRORrisque maximal (>= 85)
+Paraphrasées   1      ERREUR HTTP Error 500: INTERNAL SERVER ERRORrisque élevé (>= 70)
+Paraphrasées   2      ERREUR HTTP Error 500: INTERNAL SERVER ERRORrisque élevé (>= 70)
+Paraphrasées   3      ERREUR HTTP Error 500: INTERNAL SERVER ERRORrisque élevé (>= 70)
+Indépendantes  1      ERREUR HTTP Error 500: INTERNAL SERVER ERRORrisque faible (< 55)
+Indépendantes  2      ERREUR HTTP Error 500: INTERNAL SERVER ERRORrisque faible (< 55)
+Indépendantes  3      ERREUR HTTP Error 500: INTERNAL SERVER ERRORrisque faible (< 55)

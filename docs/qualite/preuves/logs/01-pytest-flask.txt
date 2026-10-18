@@ -1,0 +1,75 @@
+============================= test session starts =============================
+platform win32 -- Python 3.12.13, pytest-9.1.1, pluggy-1.7.0 -- D:\3_ENICAR\fraude-detection-2\Back\.venv\Scripts\python.exe
+rootdir: D:\3_ENICAR\fraude-detection-2\Back
+configfile: pytest.ini
+testpaths: tests
+plugins: anyio-4.15.1, platformdirs-4.13.4, cov-7.1.0
+collecting ... collected 57 items
+
+tests/test_t07_troncature.py::test_texte_inferieur_ou_egal_a_la_limite_reste_inchange[0] PASSED [  1%]
+tests/test_t07_troncature.py::test_texte_inferieur_ou_egal_a_la_limite_reste_inchange[1] PASSED [  3%]
+tests/test_t07_troncature.py::test_texte_inferieur_ou_egal_a_la_limite_reste_inchange[2999] PASSED [  5%]
+tests/test_t07_troncature.py::test_texte_inferieur_ou_egal_a_la_limite_reste_inchange[3000] PASSED [  7%]
+tests/test_t07_troncature.py::test_texte_de_3001_caracteres_est_tronque_a_3000 PASSED [  8%]
+tests/test_t07_troncature.py::test_longueur_jamais_superieure_a_3000[0] PASSED [ 10%]
+tests/test_t07_troncature.py::test_longueur_jamais_superieure_a_3000[1] PASSED [ 12%]
+tests/test_t07_troncature.py::test_longueur_jamais_superieure_a_3000[2999] PASSED [ 14%]
+tests/test_t07_troncature.py::test_longueur_jamais_superieure_a_3000[3000] PASSED [ 15%]
+tests/test_t07_troncature.py::test_longueur_jamais_superieure_a_3000[3001] PASSED [ 17%]
+tests/test_t07_troncature.py::test_longueur_jamais_superieure_a_3000[10000] PASSED [ 19%]
+tests/test_t07_troncature.py::test_la_limite_est_bien_3000 PASSED        [ 21%]
+tests/test_t07_troncature.py::test_le_prompt_envoye_au_llm_contient_au_plus_3000_caracteres_par_copie PASSED [ 22%]
+tests/test_t20_parse_reponse_llm.py::test_json_valide_est_extrait_correctement PASSED [ 24%]
+tests/test_t20_parse_reponse_llm.py::test_json_valide_dans_une_balise_markdown_json PASSED [ 26%]
+tests/test_t20_parse_reponse_llm.py::test_json_valide_dans_une_balise_markdown_sans_langage PASSED [ 28%]
+tests/test_t20_parse_reponse_llm.py::test_compare_pair_json_valide_renseigne_les_champs_du_dto PASSED [ 29%]
+tests/test_t20_parse_reponse_llm.py::test_reponse_non_json_ne_plante_pas_et_renvoie_le_repli[json-tronque] PASSED [ 31%]
+tests/test_t20_parse_reponse_llm.py::test_reponse_non_json_ne_plante_pas_et_renvoie_le_repli[texte-libre] PASSED [ 33%]
+tests/test_t20_parse_reponse_llm.py::test_reponse_non_json_ne_plante_pas_et_renvoie_le_repli[reponse-vide] PASSED [ 35%]
+tests/test_t20_parse_reponse_llm.py::test_paire_non_analysee_ne_doit_pas_etre_classee_tres_faible[{"similarity_score": 85, "fraud_ind] XFAIL [ 36%]
+tests/test_t20_parse_reponse_llm.py::test_paire_non_analysee_ne_doit_pas_etre_classee_tres_faible[texte libre] XFAIL [ 38%]
+tests/test_t20_parse_reponse_llm.py::test_score_150_est_rejete_ou_ramene_entre_0_et_100 XFAIL [ 40%]
+tests/test_t20_parse_reponse_llm.py::test_score_150_etat_actuel_documente PASSED [ 42%]
+tests/test_t20_parse_reponse_llm.py::test_json_sans_verdict_ne_plante_pas PASSED [ 43%]
+tests/test_t20_parse_reponse_llm.py::test_json_sans_verdict_recoit_un_verdict_par_defaut XFAIL [ 45%]
+tests/test_t20_parse_reponse_llm.py::test_json_valide_mais_liste_est_gere_sans_exception XFAIL [ 47%]
+tests/test_t20_parse_reponse_llm.py::test_score_en_chaine_est_gere_sans_exception XFAIL [ 49%]
+tests/test_t22_mcdc_extract_text.py::test_cas1_A_vrai_B_vrai_decision_vraie PASSED [ 50%]
+tests/test_t22_mcdc_extract_text.py::test_cas2_A_vrai_B_faux_decision_fausse PASSED [ 52%]
+tests/test_t22_mcdc_extract_text.py::test_cas3_A_faux_decision_fausse[chaine-vide] PASSED [ 54%]
+tests/test_t22_mcdc_extract_text.py::test_cas3_A_faux_decision_fausse[none] PASSED [ 56%]
+tests/test_t22_mcdc_extract_text.py::test_fichier_introuvable_repli_sur_le_contenu PASSED [ 57%]
+tests/test_t22_mcdc_extract_text.py::test_extension_non_supportee_repli_sur_le_contenu PASSED [ 59%]
+tests/test_t22_mcdc_extract_text.py::test_docx_est_extrait_sans_appel_au_llm PASSED [ 61%]
+tests/test_t22_mcdc_extract_text.py::test_docx_vide_repli_sur_le_contenu PASSED [ 63%]
+tests/test_t24_paires.py::test_nombre_de_paires_est_n_fois_n_moins_1_sur_2[0-copie] PASSED [ 64%]
+tests/test_t24_paires.py::test_nombre_de_paires_est_n_fois_n_moins_1_sur_2[1-copie] PASSED [ 66%]
+tests/test_t24_paires.py::test_nombre_de_paires_est_n_fois_n_moins_1_sur_2[2-copies] PASSED [ 68%]
+tests/test_t24_paires.py::test_nombre_de_paires_est_n_fois_n_moins_1_sur_2[5-copies] PASSED [ 70%]
+tests/test_t24_paires.py::test_aucune_copie_n_est_comparee_a_elle_meme PASSED [ 71%]
+tests/test_t24_paires.py::test_aucune_paire_en_double_ni_inversee PASSED [ 73%]
+tests/test_t24_paires.py::test_deux_copies_donnent_exactement_la_paire_attendue PASSED [ 75%]
+tests/test_t24_paires.py::test_endpoint_compare_toutes_les_paires PASSED [ 77%]
+tests/test_t24_paires.py::test_copies_sans_identifiant_sont_quand_meme_comparees XFAIL [ 78%]
+tests/test_t24_paires.py::test_une_seule_copie_est_refusee_avec_400 PASSED [ 80%]
+tests/test_t28_robustesse.py::test_erreur_llm_renvoie_un_json_d_erreur_propre[429-rate-limit] XFAIL [ 82%]
+tests/test_t28_robustesse.py::test_erreur_llm_renvoie_un_json_d_erreur_propre[503-indisponible] XFAIL [ 84%]
+tests/test_t28_robustesse.py::test_erreur_llm_ne_renvoie_jamais_un_succes PASSED [ 85%]
+tests/test_t28_robustesse.py::test_delai_d_attente_du_client_openai_est_borne_a_120s_au_plus XFAIL [ 87%]
+tests/test_t28_robustesse.py::test_reponse_llm_vide_none_n_entraine_pas_d_exception XFAIL [ 89%]
+tests/test_t28_robustesse.py::test_reponse_llm_chaine_vide_utilise_le_repli PASSED [ 91%]
+tests/test_t28_robustesse.py::test_fichier_pdf_corrompu_renvoie_une_erreur_json_claire PASSED [ 92%]
+tests/test_t28_robustesse.py::test_copie_vide_ne_doit_pas_etre_comparee_silencieusement XFAIL [ 94%]
+tests/test_t28_robustesse.py::test_texte_arabe_traverse_le_service_sans_alteration PASSED [ 96%]
+tests/test_t28_robustesse.py::test_texte_arabe_est_tronque_par_caracteres_et_non_par_octets PASSED [ 98%]
+tests/test_t28_robustesse.py::test_corps_json_absent_renvoie_une_erreur PASSED [100%]
+
+=============================== tests coverage ================================
+______________ coverage: platform win32, python 3.12.13-final-0 _______________
+
+Name               Stmts   Miss Branch BrPart  Cover
+----------------------------------------------------
+flask_service.py     181     45     52      6    73%
+----------------------------------------------------
+TOTAL                181     45     52      6    73%
+======================= 45 passed, 12 xfailed in 21.72s =======================
