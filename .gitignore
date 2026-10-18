@@ -46,3 +46,9 @@ __pycache__/
 
 ### Misc ###
 *.pdf
+
+### Tests / qualité ###
+.coverage
+Back/tests/coverage.xml
+.pytest_cache/
+__pycache__/
