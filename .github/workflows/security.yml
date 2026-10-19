@@ -25,6 +25,15 @@ jobs:
         run: |
           docker run --rm -v "$PWD:/repo" zricethezav/gitleaks:v8.21.2 \
             detect --source /repo --redact --exit-code 1 --report-format sarif --report-path /repo/gitleaks.sarif
+      - name: Résumé Gitleaks
+        if: ${{ !cancelled() }}
+        run: |
+          {
+            echo "### Gitleaks : $(jq '[.runs[].results[]] | length' gitleaks.sarif) secret(s) détecté(s)"
+            echo "| Règle | Fichier:ligne |"
+            echo "|---|---|"
+            jq -r '.runs[].results[] | "| \(.ruleId) | \(.locations[0].physicalLocation.artifactLocation.uri):\(.locations[0].physicalLocation.region.startLine) |"' gitleaks.sarif
+          } >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -37,21 +46,30 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Trivy - système de fichiers (pom.xml, package-lock.json, requirements)
-        uses: aquasecurity/trivy-action@0.28.0
+        uses: aquasecurity/trivy-action@v0.33.1
         with:
           scan-type: fs
           scan-ref: .
           severity: HIGH,CRITICAL
           ignore-unfixed: true
           format: table
+          output: trivy.txt
           exit-code: "1"
+      - name: Résumé Trivy
+        if: ${{ !cancelled() }}
+        run: |
+          { echo "### Trivy : vulnérabilités HIGH / CRITICAL"; echo '```'; cat trivy.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      # chaque audit s'exécute même si le précédent a trouvé des vulnérabilités
       - name: npm audit (production, niveau high)
+        if: ${{ !cancelled() }}
         working-directory: Front/fraude-detection-front
         run: npm audit --omit=dev --audit-level=high
       - uses: actions/setup-python@v5
+        if: ${{ !cancelled() }}
         with:
           python-version: "3.12"
       - name: pip-audit
+        if: ${{ !cancelled() }}
         working-directory: Back
         run: |
           pip install pip-audit
@@ -60,6 +78,10 @@ jobs:
   codeql:
     name: Analyse statique CodeQL (${{ matrix.language }})
     runs-on: ubuntu-latest
+    permissions:
+      actions: read   # requis par CodeQL sur un dépôt privé
+      contents: read
+      security-events: write
     strategy:
       fail-fast: false
       matrix:
@@ -78,4 +100,23 @@ jobs:
         if: matrix.language == 'java-kotlin'
         working-directory: Back
         run: ./mvnw -B -DskipTests package
+      # Dépôt privé sans GitHub Advanced Security : pas d'envoi vers Code Scanning,
+      # les résultats SARIF sont publiés en artefact et résumés dans le job.
       - uses: github/codeql-action/analyze@v3
+        with:
+          upload: never
+          output: codeql-sarif
+      - name: Résumé CodeQL
+        if: ${{ !cancelled() }}
+        run: |
+          {
+            echo "### CodeQL (${{ matrix.language }}) : $(jq -s '[.[].runs[].results[]] | length' codeql-sarif/*.sarif) alerte(s)"
+            echo "| Règle | Fichier:ligne |"
+            echo "|---|---|"
+            jq -r '.runs[].results[] | "| \(.ruleId) | \(.locations[0].physicalLocation.artifactLocation.uri):\(.locations[0].physicalLocation.region.startLine) |"' codeql-sarif/*.sarif
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: codeql-${{ matrix.language }}
+          path: codeql-sarif
