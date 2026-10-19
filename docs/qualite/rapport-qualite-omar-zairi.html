@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>ExamGuard — Rapport qualité et sécurité (Omar ZAIRI)</title>
+<style>
+  @page { size: A4; margin: 16mm 14mm; }
+  * { box-sizing: border-box; }
+  body { font: 10.5pt/1.45 "Segoe UI", Arial, sans-serif; color: #1b2430; margin: 0; }
+  h1 { font-size: 24pt; margin: 0 0 4px; color: #0b3d62; }
+  h2 { font-size: 15pt; color: #0b3d62; border-bottom: 2px solid #0b3d62; padding-bottom: 3px; margin: 26px 0 10px; break-after: avoid; }
+  h3 { font-size: 11.5pt; margin: 16px 0 6px; color: #17527f; break-after: avoid; }
+  p { margin: 6px 0; }
+  table { border-collapse: collapse; width: 100%; margin: 8px 0 12px; font-size: 9.3pt; break-inside: avoid; }
+  th, td { border: 1px solid #c5ced8; padding: 4px 7px; text-align: left; vertical-align: top; }
+  th { background: #e8eff6; }
+  .cover { padding: 60px 0 30px; }
+  .sub { color: #51606f; font-size: 12pt; }
+  .kpi { display: flex; gap: 10px; margin: 14px 0; }
+  .kpi div { flex: 1; border: 1px solid #c5ced8; border-radius: 6px; padding: 8px 10px; background: #f6f9fc; }
+  .kpi b { display: block; font-size: 17pt; color: #0b3d62; }
+  .ok { color: #1a7f37; font-weight: 600; } .ko { color: #b42318; font-weight: 600; } .wa { color: #9a6700; font-weight: 600; }
+  figure { margin: 10px 0 14px; break-inside: avoid; }
+  figure img { width: 100%; border: 1px solid #c5ced8; border-radius: 4px; }
+  figcaption { font-size: 8.8pt; color: #51606f; margin-top: 3px; }
+  .note { border-left: 4px solid #17527f; background: #f1f6fb; padding: 6px 10px; margin: 10px 0; break-inside: avoid; }
+  .pb { break-before: page; }
+  code { font: 9pt Consolas, monospace; background: #eef2f6; padding: 0 3px; border-radius: 3px; }
+  ul { margin: 4px 0 8px 18px; padding: 0; }
+</style>
+</head>
+<body>
+
+<div class="cover">
+  <div class="sub">Certification ISTQB — Projet de test · ENICarthage</div>
+  <h1>ExamGuard — Rapport de qualité et de sécurité</h1>
+  <p class="sub">Détection de fraude sur copies d'examen (Spring Boot · Flask/LLM · React)</p>
+  <p><b>Responsable :</b> Omar ZAIRI &nbsp;·&nbsp; <b>Périmètre :</b> tests assignés (T04, T07, T10, T11, T20, T22, T24, T28), SonarQube, CI/CD, tests de sécurité<br>
+  <b>Branche :</b> <code>qualite/omar-zairi</code> &nbsp;·&nbsp; <b>Date :</b> 19/10/2026</p>
+</div>
+
+<h2>1. Synthèse</h2>
+<div class="kpi">
+  <div><b>45 + 23</b>tests automatisés réussis<br>(pytest + JUnit)</div>
+  <div><b>12</b>défauts du microservice<br>prouvés par tests xfail stricts</div>
+  <div><b>21 / 38</b>assertions de sécurité en échec<br>= 11 vulnérabilités</div>
+  <div><b>E / C</b>notes Sonar sécurité / fiabilité<br>(code global)</div>
+</div>
+<table>
+  <tr><th>Axe</th><th>Outil</th><th>Résultat</th></tr>
+  <tr><td>Tests unitaires et d'intégration Flask</td><td>pytest, pytest-cov</td><td class="ok">45 réussis, couverture de 73 % sur flask_service.py ; 12 défauts connus documentés</td></tr>
+  <tr><td>Tests unitaires Java (AnalyseService)</td><td>JUnit 5, WireMock, MockMvc, JaCoCo</td><td class="ok">23 réussis, 0 échec</td></tr>
+  <tr><td>Tests frontend</td><td>Jest (CRA)</td><td class="ko">Suite inexécutable : conflit de versions Jest / jsdom ; couverture 0 %</td></tr>
+  <tr><td>Tests de sécurité dynamiques</td><td>Postman / Newman (OWASP Top 10)</td><td class="ko">38 assertions : 17 réussies, 21 échouées → 11 vulnérabilités (3 critiques)</td></tr>
+  <tr><td>Analyse statique</td><td>SonarQube Community 26.10</td><td class="wa">6,6 k lignes ; sécurité E, fiabilité C, couverture 11,8 %, duplication 12,8 %</td></tr>
+  <tr><td>Quality gate</td><td>Gate « ExamGuard strict »</td><td class="ko">Échec sur 4 conditions → le pipeline CI est bloqué (code retour 1)</td></tr>
+  <tr><td>T04 — fiabilité de la détection (LLM)</td><td>Script + microservice réel</td><td class="wa">Non concluant : clé OpenRouter invalide (401), 9 appels sur 9 en HTTP 500</td></tr>
+</table>
+
+<h2>2. Mes 8 cas de test</h2>
+<table>
+  <tr><th>Cas</th><th>Objet</th><th>Technique ISTQB</th><th>Implémentation</th><th>Statut</th></tr>
+  <tr><td>T04</td><td>Fiabilité de la détection sur 3 types de paires (identiques, paraphrasées, indépendantes), 3 essais chacune</td><td>Partitions d’équivalence (type de paire), test manuel</td><td><code>quality/jeux-de-test/</code></td><td class="wa">Préparé, non concluant (clé API)</td></tr>
+  <tr><td>T07</td><td>Troncature du texte envoyé au LLM à 3 000 caractères</td><td>Analyse des valeurs limites</td><td><code>test_t07_troncature.py</code></td><td class="ok">Réussi</td></tr>
+  <tr><td>T10</td><td>Décisions de <code>AnalyseService</code></td><td>Couverture des décisions</td><td><code>AnalyseServiceT10DecisionTest</code> (8 tests)</td><td class="ok">Réussi</td></tr>
+  <tr><td>T11</td><td>États de l'analyse</td><td>Test de transitions d'états</td><td><code>AnalyseServiceT11StateTest</code> (7 tests)</td><td class="ok">Réussi</td></tr>
+  <tr><td>T20</td><td>Analyse de la réponse du LLM (JSON valide, tronqué, texte libre…)</td><td>Couverture des décisions</td><td><code>test_t20_parse_reponse_llm.py</code></td><td class="ok">Réussi + défauts BUG-02 à BUG-05</td></tr>
+  <tr><td>T22</td><td>Repli de <code>extract_text()</code> : décision composée <code>contenu and contenu.strip()</code></td><td>MC/DC (n+1 = 3 cas)</td><td><code>test_t22_mcdc_extract_text.py</code></td><td class="ok">Réussi</td></tr>
+  <tr><td>T24</td><td><code>generate_pairs</code> : 0, 1, 2, N copies, ordre et doublons</td><td>Couverture des chemins / boucles</td><td><code>test_t24_paires.py</code></td><td class="ok">Réussi + BUG-06</td></tr>
+  <tr><td>T28</td><td>Robustesse : 429, 503, délai dépassé, réponse vide, fichier corrompu, copie vide</td><td>Estimation d'erreurs</td><td><code>test_t28_robustesse.py</code> + <code>AnalyseServiceT28RobustesseTest</code> (8 tests)</td><td class="ok">Réussi + BUG-07 à BUG-09</td></tr>
+</table>
+<p>Pour T22, le plan proposait une décision « Flask indisponible » à remplacer « par une décision composée réelle du code » ; la décision retenue est celle de <code>extract_text()</code>, justifiée dans le fichier de test.</p>
+
+<figure><img src="preuves/01-pytest-flask.png" alt="pytest"><figcaption>Figure 1 — pytest : 45 réussis, 12 défauts connus (xfail), couverture 73 %.</figcaption></figure>
+<figure><img src="preuves/02-junit-analyse-service.png" alt="JUnit"><figcaption>Figure 2 — JUnit : 23 tests Java réussis (T10, T11, T28), BUILD SUCCESS.</figcaption></figure>
+
+<h2 class="pb">3. Défauts détectés par les tests</h2>
+<p>Chaque défaut est écrit sous forme de test <code>xfail(strict=True)</code> : la CI reste verte, le défaut est documenté, et le test échouera dès que quelqu'un corrigera le code (signal à retirer le marqueur).</p>
+<table>
+  <tr><th>ID</th><th>Défaut du microservice Flask</th></tr>
+  <tr><td>BUG-02</td><td>Réponse LLM inexploitable : score 0 = « très faible », la fraude potentielle passe pour du « non suspect »</td></tr>
+  <tr><td>BUG-03</td><td>Score LLM non borné : 150 est propagé tel quel</td></tr>
+  <tr><td>BUG-04</td><td>Champ « verdict » absent non complété par une valeur par défaut</td></tr>
+  <tr><td>BUG-05</td><td>JSON valide mais non-objet (liste) → AttributeError ; score en chaîne (« 85 ») → TypeError</td></tr>
+  <tr><td>BUG-06</td><td>Copies sans <code>copie_id</code> fusionnées sous la clé « ? »</td></tr>
+  <tr><td>BUG-07</td><td>Réponse LLM vide (None) → AttributeError ; erreur 429/503 non interceptée dans <code>compare_pair()</code> (réponse HTTP 500 nue)</td></tr>
+  <tr><td>BUG-08</td><td>Une copie sans texte exploitable est quand même envoyée au LLM</td></tr>
+  <tr><td>BUG-09</td><td>Aucun timeout explicite sur le client OpenAI (défaut 600 s) alors que Spring abandonne à 120 s → requêtes « zombies »</td></tr>
+</table>
+<figure><img src="preuves/07-pytest-defauts-detectes.png" alt="défauts"><figcaption>Figure 3 — Exécution avec <code>--runxfail</code> : les 12 défauts se manifestent par de vraies erreurs d'assertion.</figcaption></figure>
+
+<h2 class="pb">4. Couverture et frontend</h2>
+<figure><img src="preuves/03-jacoco-couverture-globale.png" alt="JaCoCo"><figcaption>Figure 4 — JaCoCo : couverture globale du backend Java.</figcaption></figure>
+<figure><img src="preuves/04-jacoco-analyse-service-lignes.png" alt="JaCoCo AnalyseService"><figcaption>Figure 5 — JaCoCo : lignes et branches de <code>AnalyseService</code> couvertes par T10, T11 et T28.</figcaption></figure>
+<figure><img src="preuves/05-jest-frontend-echec.png" alt="Jest"><figcaption>Figure 6 — Jest : 1 suite en échec, 0 test exécuté, couverture 0 %. L'unique test est le modèle CRA non modifié ; Jest 27 est incompatible avec le jsdom installé.</figcaption></figure>
+
+<h2 class="pb">5. Tests de sécurité dynamiques (Postman / Newman)</h2>
+<p>29 scénarios classés OWASP Top 10 (2021), exécutés sur le backend réel avec une base MySQL jetable. Chaque assertion décrit le comportement <b>sécurisé</b> attendu : une assertion en échec est une vulnérabilité prouvée. 48 requêtes, 34 scripts de test, 38 assertions : <span class="ok">17 réussies</span>, <span class="ko">21 échouées</span>.</p>
+<table>
+  <tr><th>ID</th><th>Gravité</th><th>OWASP</th><th>Constat</th></tr>
+  <tr><td>VULN-02</td><td class="ko">Critique</td><td>A02/A05</td><td>Un jeton ADMIN forgé avec le secret JWT versionné dans le dépôt est accepté (200)</td></tr>
+  <tr><td>VULN-03</td><td class="ko">Critique</td><td>A01</td><td>Un professeur liste tous les comptes et crée un compte ADMIN : aucun contrôle de rôle</td></tr>
+  <tr><td>VULN-06</td><td class="ko">Critique</td><td>A02</td><td>Mots de passe stockés et renvoyés en clair par l'API</td></tr>
+  <tr><td>VULN-04</td><td class="ko">Haute</td><td>A01</td><td>IDOR : lecture, modification et suppression de l'examen d'un autre enseignant</td></tr>
+  <tr><td>VULN-05</td><td class="ko">Haute</td><td>A01</td><td>Suppression de compte par simple GET (<code>/deleteProf/{id}</code>)</td></tr>
+  <tr><td>VULN-07</td><td class="ko">Haute</td><td>A02/A07</td><td>Le hash BCrypt est accepté comme mot de passe (pass-the-hash)</td></tr>
+  <tr><td>VULN-09</td><td class="ko">Haute</td><td>A04/A08</td><td>Dépôt d'un fichier .exe et d'un fichier vide accepté (201)</td></tr>
+  <tr><td>VULN-10</td><td class="ko">Haute</td><td>A05</td><td>CORS : origine hostile réfléchie avec identifiants</td></tr>
+  <tr><td>VULN-01</td><td class="wa">Moyenne</td><td>A07</td><td>Jeton absent / falsifié / <code>alg=none</code> / expiré → 403 au lieu de 401</td></tr>
+  <tr><td>VULN-08</td><td class="wa">Moyenne</td><td>A04/A05</td><td>Durée négative et JSON malformé → 403 générique au lieu de 400</td></tr>
+  <tr><td>VULN-11</td><td class="wa">Moyenne</td><td>A07</td><td>Aucune limitation de débit : 15 échecs de connexion consécutifs, tous en 401</td></tr>
+</table>
+<p><b>Contrôles qui tiennent :</b> injection SQL (login et paramètre de chemin) sans effet ni fuite de trace, réponses JSON avec <code>nosniff</code>, <code>X-Frame-Options</code> présent, <code>/actuator</code> non exposé, pas d'énumération de comptes, usurpation de rôle refusée.</p>
+<div class="note"><b>Fiabilité de la campagne.</b> Une première exécution comportait des faux résultats provenant de la collection elle-même (rôle refusé par <code>/AddUser</code>, endpoint exigeant un corps, et surtout deux tests d'upload qui passaient à vide parce qu'un test précédent avait supprimé l'examen cible). Corrigés : tests destructifs exécutés en dernier, garde-fou d'existence de l'examen, vraie rafale de 15 requêtes pour l'anti brute-force. HSTS n'est pas vérifiable en HTTP local (Spring ne l'émet qu'en HTTPS) : remplacé par <code>X-Frame-Options</code>.</div>
+<figure><img src="preuves/08-newman-securite.png" alt="Newman"><figcaption>Figure 7 — Newman : résultat par assertion. Rapport détaillé : <code>preuves/newman-securite.html</code>, JUnit : <code>preuves/logs/newman-junit.xml</code>.</figcaption></figure>
+
+<h2 class="pb">6. Analyse statique — SonarQube</h2>
+<p>Projet unique <code>examguard</code> (Java, Python, JavaScript), 6,6 k lignes, rapports de couverture JaCoCo, pytest-cov et Jest importés.</p>
+<table>
+  <tr><th>Mesure</th><th>Valeur</th><th>Mesure</th><th>Valeur</th></tr>
+  <tr><td>Sécurité</td><td class="ko">E — 7 problèmes</td><td>Couverture</td><td class="ko">11,8 %</td></tr>
+  <tr><td>Fiabilité</td><td class="wa">C — 20 problèmes</td><td>Duplication</td><td class="ko">12,8 %</td></tr>
+  <tr><td>Maintenabilité</td><td class="ok">A — 6 problèmes</td><td>Points chauds de sécurité</td><td class="ok">0</td></tr>
+</table>
+<h3>Problèmes de sécurité majeurs</h3>
+<ul>
+  <li><b>Bloquant</b> — clé d'API OpenAI en dur dans <code>flask_service.py</code> (ligne 53) : à révoquer et à retirer du code.</li>
+  <li><b>Bloquant</b> — l'application Flask écoute sur toutes les interfaces réseau (ligne 359).</li>
+  <li><b>Critique</b> — protection CSRF désactivée (ligne 36).</li>
+  <li>Limite d'upload de 50 Mo supérieure à la limite recommandée (<code>application.properties</code>) ; générateur pseudo-aléatoire non sûr dans le frontend (<code>Math.random</code>).</li>
+  <li>14 anomalies de fiabilité du frontend : promesses non attendues ni interceptées (<code>.catch</code> manquant) dans Login, AdminEtudiants, AdminMatieres, AdminComptes, UploadExam et les layouts.</li>
+</ul>
+<h3>Le quality gate par défaut cache la dette</h3>
+<p>Le gate « Sonar way » ne juge que le <i>nouveau</i> code : il affiche <b class="ok">Passed</b> alors que la note de sécurité globale est E. Un gate « ExamGuard strict » a été créé sur le code global (sécurité = A, fiabilité = A, couverture ≥ 60 %, duplication ≤ 5 %). Il échoue sur les quatre conditions.</p>
+<figure><img src="preuves/09a-sonar-gate-par-defaut-reussi.png" alt="gate par défaut"><figcaption>Figure 8 — Gate par défaut : « Passed » malgré sécurité E et fiabilité C.</figcaption></figure>
+<figure><img src="preuves/09b-sonar-gate-strict-echec.png" alt="gate strict"><figcaption>Figure 9 — Gate « ExamGuard strict » : échec.</figcaption></figure>
+<figure><img src="preuves/10-sonar-vulnerabilites.png" alt="vulnérabilités Sonar"><figcaption>Figure 10 — Vulnérabilités détectées par SonarQube.</figcaption></figure>
+<figure><img src="preuves/11-sonar-fiabilite-bugs.png" alt="bugs Sonar"><figcaption>Figure 11 — Anomalies de fiabilité détectées par SonarQube.</figcaption></figure>
+
+<h2 class="pb">7. CI/CD</h2>
+<p>Deux pipelines GitHub Actions sont définis dans <code>.github/workflows/</code> :</p>
+<ul>
+  <li><code>ci.yml</code> — cinq jobs : backend (<code>mvnw verify</code>, JaCoCo), microservice Flask (pytest, couverture), frontend (Jest, build), analyse SonarQube avec attente du quality gate (<code>sonarqube-quality-gate-action</code>), puis build des images Docker.</li>
+  <li><code>security.yml</code> — trois jobs : détection de secrets (Gitleaks), vulnérabilités des dépendances (Trivy, <code>npm audit</code>, <code>pip-audit</code>) et analyse statique CodeQL ; exécution à chaque push, pull request et chaque lundi à 3 h.</li>
+</ul>
+<p>Le comportement « pipeline bloqué par la qualité » a été reproduit en local avec le même mécanisme (<code>sonar.qualitygate.wait=true</code>) : l'analyse réussit, le gate échoue, le scanner rend le code 1, ce qui ferait échouer l'étape CI.</p>
+<figure><img src="preuves/12-sonar-quality-gate-echec.png" alt="gate CI"><figcaption>Figure 12 — Échec du quality gate, code retour 1.</figcaption></figure>
+<div class="note"><b>Limite.</b> Les workflows n'ont pas encore été exécutés sur GitHub (la branche n'est pas poussée). La capture ci-dessus prouve le mécanisme en local, pas l'exécution des workflows eux-mêmes.</div>
+
+<h2>8. Ce que montrent ces tests</h2>
+<table>
+  <tr><th>Niveau</th><th>A trouvé</th><th>N'a pas trouvé</th></tr>
+  <tr><td>Tests unitaires (pytest, JUnit)</td><td>Logique fragile de parsing et de robustesse (BUG-02 à BUG-09)</td><td>Failles d'autorisation</td></tr>
+  <tr><td>Tests dynamiques (Newman)</td><td>Contrôle d'accès, secrets, mots de passe, uploads, CORS</td><td>Clé d'API en dur, CSRF désactivé, code frontend fragile</td></tr>
+  <tr><td>Analyse statique (SonarQube)</td><td>Clé en dur, écoute sur toutes les interfaces, promesses non gérées, dette de couverture</td><td>Absence de contrôle de rôle, IDOR, mots de passe en clair</td></tr>
+</table>
+<p>Aucun outil ne couvre l'autre : les vulnérabilités les plus graves (élévation de privilèges, IDOR, mots de passe en clair) n'ont été prouvées que par les tests dynamiques, tandis que la clé d'API en dur n'a été vue que par l'analyse statique. C'est l'argument de fond pour combiner tests manuels, automatiques et outils.</p>
+
+<h2>9. Limites et suite</h2>
+<ul>
+  <li><b>T04</b> : à relancer avec une clé OpenRouter valide (les deux clés trouvées dans le dépôt sont révoquées).</li>
+  <li><b>Jest</b> : corriger le conflit Jest / jsdom et remplacer le test CRA par des tests réels ; la couverture frontend est de 0 %.</li>
+  <li><b>CI</b> : pousser la branche pour obtenir de vraies exécutions des workflows, dont un échec volontaire.</li>
+  <li><b>Corrections</b> : les 11 vulnérabilités et les problèmes Sonar sont documentés mais non corrigés ; ce travail est un travail de test. Priorité : secret JWT hors dépôt, contrôle des rôles, hachage des mots de passe, vérification de propriété des examens, validation des uploads.</li>
+  <li><b>Hygiène des secrets</b> : une clé OpenRouter apparaît dans l'historique Git et le fichier <code>.env</code> versionné ; elles sont révoquées mais doivent être retirées du dépôt.</li>
+  <li><b>Hors périmètre</b> : performance (JMeter), Lighthouse, Metasploit, tests fonctionnels navigateur — hors du périmètre de ce rapport.</li>
+</ul>
+
+<h2>Annexe — Reproduire</h2>
+<table>
+  <tr><td>Flask</td><td><code>cd Back &amp;&amp; pytest --cov=flask_service --cov=text_extractor</code></td></tr>
+  <tr><td>Java</td><td><code>cd Back &amp;&amp; ./mvnw test</code> (rapport JaCoCo dans <code>target/site/jacoco</code>)</td></tr>
+  <tr><td>Sécurité</td><td><code>docker compose -f quality/docker-compose.quality.yml up -d mysql-test</code>, charger <code>quality/security/seed-securite.sql</code>, démarrer le backend, puis <code>newman run quality/security/ExamGuard-Securite.postman_collection.json</code></td></tr>
+  <tr><td>SonarQube</td><td><code>docker compose -f quality/docker-compose.quality.yml up -d sonarqube</code>, puis <code>npx @sonar/scan</code> à la racine (<code>sonar-project.properties</code>)</td></tr>
+  <tr><td>Captures</td><td><code>python quality/tools/capture_terminal.py</code></td></tr>
+</table>
+</body>
+</html>
