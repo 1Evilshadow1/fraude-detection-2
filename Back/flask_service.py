@@ -36,8 +36,8 @@ except ImportError:
 app = Flask(__name__)
 
 OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1"
-VISION_MODEL        = "nvidia/nemotron-nano-12b-v2-vl:free"
-TEXT_MODEL          = "nvidia/nemotron-nano-12b-v2-vl:free"
+VISION_MODEL        = "nvidia/nemotron-3.5-super-vl:free"
+TEXT_MODEL          = "nvidia/nemotron-3.5-super-vl:free"
 
 FRAUD_LEVELS = {
     (0,  30):  "🟢 Très faible",
@@ -50,7 +50,17 @@ FRAUD_LEVELS = {
 # ── fonctions utilitaires (repris de text_extractor.py) ────────────────────────────────────
 
 def get_client() -> OpenAI:
-    key ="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"
+    # Priorité au .env local : la variable d'environnement shell peut pointer
+    # vers un autre workspace dont les guardrails bloquent nos modèles.
+    key = None
+    env_file = Path(__file__).resolve().parent / ".env"
+    if env_file.exists():
+        for line in env_file.read_text().splitlines():
+            if line.startswith("OPENROUTER_API_KEY="):
+                key = line.split("=", 1)[1].strip()
+                break
+    if not key:
+        key = os.getenv("OPENROUTER_API_KEY")
     if not key:
         raise RuntimeError("OPENROUTER_API_KEY manquant dans les variables d'environnement")
     return OpenAI(api_key=key, base_url=OPENROUTER_BASE_URL)
@@ -129,9 +139,10 @@ def extract_text(nom: str, chemin: str, contenu: str, client: OpenAI) -> str:  #
                         messages=[{"role": "user", "content": [
                             {"type": "image_url", "image_url": {"url": f"data:{mime};base64,{img_b64}"}},
                             {"type": "text", "text": prompt}
-                        ]}]
+                        ]}],
+                        extra_body={"reasoning": {"exclude": True}}
                     )
-                    all_text.append(resp.choices[0].message.content)
+                    all_text.append(resp.choices[0].message.content or "")
                 text = "\n\n".join(all_text)
                 if text.strip():
                     return text
@@ -165,6 +176,46 @@ def extract_text(nom: str, chemin: str, contenu: str, client: OpenAI) -> str:  #
 
     return ""
 
+def extraire_json(raw: str):
+    """Extrait et parse le JSON renvoyé par l'IA. Retourne None si invalide/tronqué."""
+    if raw.startswith("```"):
+        raw = raw.split("```")[1]
+        if raw.startswith("json"):
+            raw = raw[4:]
+    raw = raw.strip()
+    try:
+        return json.loads(raw)
+    except json.JSONDecodeError:
+        # JSON tronqué (finish_reason=length) : on ferme les guillemets /
+        # crochets / accolades encore ouverts avant d'abandonner.
+        balance = []
+        in_str = False
+        esc = False
+        for ch in raw:
+            if esc:
+                esc = False
+                continue
+            if ch == "\\":
+                esc = True
+                continue
+            if ch == '"':
+                in_str = not in_str
+            elif not in_str:
+                if ch in "[{":
+                    balance.append("}" if ch == "{" else "]")
+                elif ch in "]}" and balance:
+                    balance.pop()
+        complet = raw
+        if in_str:
+            complet += '"'
+        while balance:
+            complet += balance.pop()
+        try:
+            return json.loads(complet)
+        except json.JSONDecodeError:
+            return None
+
+
 #   Compare deux copies et retourne un dict de résultats
 def compare_pair(nom_a: str, texte_a: str, copie_a_id: str, nom_b: str, texte_b: str, copie_b_id: str, client: OpenAI) -> dict:
 
@@ -183,31 +234,59 @@ Réponds UNIQUEMENT avec un objet JSON valide dans ce format exact (pas de markd
   "similarity_score": <entier 0-100>,
   "fraud_indicators": ["<exemple>", "<exemple>"],
   "unique_differences": ["<différence>", "<différence>"],
-  "verdict": "<un paragraphe de conclusion en français>",
+  "verdict": "<2 phrases de conclusion en français, PAS plus>",
   "most_suspicious_sections": "<texte suspect correspondant ou 'Aucun'>"
 }}"""
 
-    resp = client.chat.completions.create(
-        model=TEXT_MODEL,
-        messages=[{"role": "user", "content": prompt}]
-    )
-
-    raw = resp.choices[0].message.content.strip()
-    if raw.startswith("```"):
-        raw = raw.split("```")[1]
-        if raw.startswith("json"):
-            raw = raw[4:]
-    raw = raw.strip()
-
+    # Le modèle (gratuit) raisonne parfois malgré "reasoning.exclude" et épuise
+    # le budget de tokens avant de finir d'écrire le JSON → contenu vide OU tronqué
+    # (finish_reason=length). On réessaie avec un budget plus large tant que la
+    # réponse n'est pas un JSON valide et complet.
+    raw = ""
+    result = None
     try:
-        result = json.loads(raw)
-    except json.JSONDecodeError:
+        for max_tokens in (4000, 8000, 16000):
+            resp = client.chat.completions.create(
+                model=TEXT_MODEL,
+                messages=[{"role": "user", "content": prompt}],
+                max_tokens=max_tokens,
+                extra_body={"reasoning": {"exclude": True}},
+            )
+            raw = ((resp.choices[0].message.content) or "").strip()
+            if not raw:
+                app.logger.warning(
+                    f"Réponse IA vide (finish_reason={resp.choices[0].finish_reason}), retry à max_tokens plus grand..."
+                )
+                continue
+            candidat = extraire_json(raw)
+            if candidat is not None:
+                result = candidat
+                break
+            app.logger.warning(f"JSON IA tronqué/invalide (finish_reason={resp.choices[0].finish_reason}), retry...")
+    except Exception as e:
+        app.logger.error(f"Erreur OpenRouter pendant la comparaison : {e}")
+        return {
+            "similarity_score": 0,
+            "fraud_indicators": ["Analyse IA indisponible temporairement."],
+            "unique_differences": [],
+            "verdict": "Le fournisseur IA n'a pas pu répondre. Veuillez relancer l'analyse.",
+            "most_suspicious_sections": "Aucun",
+            "etudiantA": nom_a,
+            "etudiantB": nom_b,
+            "copieAId": int(copie_a_id) if copie_a_id else None,
+            "copieBId": int(copie_b_id) if copie_b_id else None,
+            "niveauRisque": fraud_label(0),
+            "similarityScore": 0,
+        }
+
+    if result is None:
+        # Tous les essais ont échoué : dernière tentative de sauvetage du texte brut
         result = {
             "similarity_score": 0,
             "fraud_indicators": ["Impossible de parser la réponse IA."],
             "unique_differences": [],
-            "verdict": raw,
-            "most_suspicious_sections": "None"
+            "verdict": raw or "Réponse IA vide.",
+            "most_suspicious_sections": "Aucun"
         }
 
     score = result.get("similarity_score", 0)
