@@ -56,3 +56,4 @@ docs/qualite/preuves/logs/spring-run.log
 docs/qualite/preuves/logs/flask-run.log
 uploads/
 Back/target/
+.scannerwork/
