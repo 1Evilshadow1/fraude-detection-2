@@ -1,0 +1,176 @@
+[INFO]  Bootstrapper: Unable to read "package.json" file: Error: ENOENT: no such file or directory, open 'D:\3_ENICAR\fraude-detection-2\package.json'
+[INFO]  Bootstrapper: Platform: win32 x64
+[INFO]  Bootstrapper: Server URL: http://localhost:9000
+[INFO]  Bootstrapper: Using SonarScanner for NPM (@sonar/scan)
+[INFO]  Bootstrapper: Version: 5.0.2
+[INFO]  Bootstrapper: SonarQube server version: 26.10.0
+[INFO]  Bootstrapper: JRE provisioning is supported
+[INFO]  Bootstrapper: No Cache found for JRE
+[INFO]  Bootstrapper: Download starting...
+[INFO]  Bootstrapper: Download complete
+[INFO]  Bootstrapper: Downloaded JRE to C:\Users\zairi\.sonar\cache\d35f31e712f0fcf6ac5a093edc90204fbff22f720ba3950bd09d331d5e621636\OpenJDK21U-jre_x64_windows_hotspot_21.0.12.1_1.zip
+[INFO]  Bootstrapper: No Cache found for SonarScanner Engine
+[INFO]  Bootstrapper: Download starting...
+[INFO]  Bootstrapper: Download complete
+[INFO]  Bootstrapper: Downloaded SonarScanner Engine to C:\Users\zairi\.sonar\cache\f55ab10baa576e7b19e1a1f514771fc47a1da99bf448ff36f83d801036fe6b36\sonar-scanner-engine-community-13.15.0.6376.jar
+[INFO]  ScannerEngine: Starting SonarScanner Engine...
+[INFO]  ScannerEngine: Java 21.0.12.1 Eclipse Adoptium (64-bit)
+[INFO]  ScannerEngine: Load global settings
+[INFO]  ScannerEngine: Load global settings (done) | time=373ms
+[INFO]  ScannerEngine: Server id: 147B411E-AaFPx3XDkTkT43Cvpmka
+[INFO]  ScannerEngine: Loading required plugins
+[INFO]  ScannerEngine: Load plugins index
+[INFO]  ScannerEngine: Load plugins index (done) | time=139ms
+[INFO]  ScannerEngine: Load/download plugins
+[INFO]  ScannerEngine: Load/download plugins (done) | time=2297ms
+[INFO]  ScannerEngine: Load project settings for component key: 'examguard'
+[INFO]  ScannerEngine: Process project properties
+[INFO]  ScannerEngine: Process project properties (done) | time=33ms
+[INFO]  ScannerEngine: Project key: examguard
+[INFO]  ScannerEngine: Base dir: D:\3_ENICAR\fraude-detection-2
+[INFO]  ScannerEngine: Working dir: D:\3_ENICAR\fraude-detection-2\.scannerwork
+[INFO]  ScannerEngine: Load quality profiles
+[INFO]  ScannerEngine: Load quality profiles (done) | time=736ms
+[INFO]  ScannerEngine: Load active rules
+[INFO]  ScannerEngine: Load active rules (done) | time=970ms
+[INFO]  ScannerEngine: Load analysis cache
+[INFO]  ScannerEngine: Load analysis cache (404) | time=21ms
+[INFO]  ScannerEngine: Preprocessing files...
+[INFO]  ScannerEngine: 4 languages detected in 77 preprocessed files (done) | time=667ms
+[INFO]  ScannerEngine: 3 files ignored because of inclusion/exclusion patterns
+[INFO]  ScannerEngine: 8 files ignored because of scm ignore settings
+[INFO]  ScannerEngine: Loading plugins for detected languages
+[INFO]  ScannerEngine: Load/download plugins
+[INFO]  ScannerEngine: Load/download plugins (done) | time=9821ms
+[INFO]  ScannerEngine: Load project repositories
+[INFO]  ScannerEngine: Load project repositories (done) | time=77ms
+[INFO]  ScannerEngine: Indexing files...
+[INFO]  ScannerEngine: Project configuration:
+[INFO]  ScannerEngine:   Excluded sources: **/node_modules/**, **/target/**, **/.venv/**, **/build/**, Front/fraude-detection-front/src/**/*.test.js, Front/fraude-detection-front/src/setupTests.js, Front/fraude-detection-front/src/reportWebVitals.js
+[INFO]  ScannerEngine: 77 files indexed (done) | time=55ms
+[INFO]  ScannerEngine: Quality profile for css: Sonar way core
+[INFO]  ScannerEngine: Quality profile for java: Sonar way core
+[INFO]  ScannerEngine: Quality profile for js: Sonar way core
+[INFO]  ScannerEngine: Quality profile for py: Sonar way core
+[INFO]  ScannerEngine: ------------- Run sensors on module ExamGuard
+[INFO]  ScannerEngine: Load metrics repository
+[INFO]  ScannerEngine: Load metrics repository (done) | time=513ms
+[INFO]  ScannerEngine: Reflections took 536 ms to scan 1 urls, producing 30 keys and 303 values
+[INFO]  ScannerEngine: Sensor JavaSensor [java]
+[INFO]  ScannerEngine: Configured Java source version (sonar.java.source): 17, preview features enabled (sonar.java.enablePreview): false
+[INFO]  ScannerEngine: Server-side caching is enabled. The Java analyzer will not try to leverage data from a previous analysis.
+[INFO]  ScannerEngine: Using ECJ batch to parse 41 Main java source files with batch size 213 KB.
+[INFO]  ScannerEngine: Starting batch processing.
+[INFO]  ScannerEngine: The Java analyzer cannot skip unchanged files in this context. A full analysis is performed for all files.
+[INFO]  ScannerEngine: 100% analyzed
+[INFO]  ScannerEngine: Batch processing: Done.
+[INFO]  ScannerEngine: Did not optimize analysis for any files, performed a full analysis for all 41 files.
+[WARN]  ScannerEngine: Missing 'sonar.java.libraries' property. You might end up with less precise analysis results.
+[WARN]  ScannerEngine: Missing 'sonar.java.test.binaries' and 'sonar.java.test.libraries' properties. You might end up with less precise analysis results.
+[WARN]  ScannerEngine: Unresolved imports/types have been detected during analysis. Enable DEBUG mode to see them.
+[WARN]  ScannerEngine: Use of preview features have been detected during analysis. Enable DEBUG mode to see them.
+[INFO]  ScannerEngine: Using ECJ batch to parse 5 Test java source files with batch size 213 KB.
+[INFO]  ScannerEngine: Starting batch processing.
+[INFO]  ScannerEngine: 100% analyzed
+[INFO]  ScannerEngine: Batch processing: Done.
+[INFO]  ScannerEngine: Did not optimize analysis for any files, performed a full analysis for all 5 files.
+[WARN]  ScannerEngine: Unresolved imports/types have been detected during analysis. Enable DEBUG mode to see them.
+[WARN]  ScannerEngine: Use of preview features have been detected during analysis. Enable DEBUG mode to see them.
+[INFO]  ScannerEngine: No "Generated" source files to scan.
+[INFO]  ScannerEngine: Sensor JavaSensor [java] (done) | time=9845ms
+[INFO]  ScannerEngine: Sensor IaC YAML File Type Classification Sensor [iac]
+[INFO]  ScannerEngine: Sensor IaC YAML File Type Classification Sensor [iac] (done) | time=12ms
+[INFO]  ScannerEngine: Sensor Python Sensor [python]
+[INFO]  ScannerEngine: Starting global symbols computation
+[INFO]  ScannerEngine: 8 source files to be analyzed
+[INFO]  ScannerEngine: 8/8 source files have been analyzed
+[INFO]  ScannerEngine: Finished step global symbols computation in 1100ms
+[INFO]  ScannerEngine: Starting rules execution
+[INFO]  ScannerEngine: 8 source files to be analyzed
+[INFO]  ScannerEngine: 8/8 source files have been analyzed
+[INFO]  ScannerEngine: Finished step rules execution in 1702ms
+[INFO]  ScannerEngine: The Python analyzer was able to leverage cached data from previous analyses for 0 out of 8 files. These files were not parsed.
+[INFO]  ScannerEngine: Sensor Python Sensor [python] (done) | time=19651ms
+[INFO]  ScannerEngine: Sensor Cobertura Sensor for Python coverage [python]
+[INFO]  ScannerEngine: Python test coverage
+[INFO]  ScannerEngine: Parsing report 'D:\3_ENICAR\fraude-detection-2\Back\tests\coverage.xml'
+[INFO]  ScannerEngine: Sensor Cobertura Sensor for Python coverage [python] (done) | time=5355ms
+[INFO]  ScannerEngine: Sensor PythonXUnitSensor [python]
+[INFO]  ScannerEngine: Sensor PythonXUnitSensor [python] (done) | time=7076ms
+[INFO]  ScannerEngine: Sensor Python Dependency Sensor [python]
+[INFO]  ScannerEngine: Sensor Python Dependency Sensor [python] (done) | time=12ms
+[INFO]  ScannerEngine: Sensor SurefireSensor [java]
+[INFO]  ScannerEngine: parsing [D:\3_ENICAR\fraude-detection-2\target\surefire-reports]
+[INFO]  ScannerEngine: Sensor SurefireSensor [java] (done) | time=4ms
+[INFO]  ScannerEngine: Sensor HTML [web]
+[INFO]  ScannerEngine: Sensor HTML [web] (done) | time=27ms
+[INFO]  ScannerEngine: Sensor JaCoCo XML Report Importer [jacoco]
+[INFO]  ScannerEngine: Importing 1 report(s). Turn your logs in debug mode in order to see the exhaustive list.
+[INFO]  ScannerEngine: Sensor JaCoCo XML Report Importer [jacoco] (done) | time=160ms
+[INFO]  ScannerEngine: Sensor IaC hadolint report Sensor [iac]
+[INFO]  ScannerEngine: Sensor IaC hadolint report Sensor [iac] (done) | time=0ms
+[INFO]  ScannerEngine: Sensor Java Config Sensor [iac]
+[INFO]  ScannerEngine: 1 source file to be analyzed
+[INFO]  ScannerEngine: 1/1 source file has been analyzed
+[INFO]  ScannerEngine: Sensor Java Config Sensor [iac] (done) | time=280ms
+[INFO]  ScannerEngine: Sensor IaC Docker Sensor [iac]
+[INFO]  ScannerEngine: There are no files to be analyzed for the Docker language
+[INFO]  ScannerEngine: Sensor IaC Docker Sensor [iac] (done) | time=46ms
+[INFO]  ScannerEngine: Sensor JavaScript/TypeScript Coverage [javascript]
+[INFO]  ScannerEngine: Analysing [D:\3_ENICAR\fraude-detection-2\Front\fraude-detection-front\coverage\lcov.info]
+[WARN]  ScannerEngine: Could not resolve 1 file paths in [D:\3_ENICAR\fraude-detection-2\Front\fraude-detection-front\coverage\lcov.info]
+[WARN]  ScannerEngine: First unresolved path: src\reportWebVitals.js (Run in DEBUG mode to get full list of unresolved paths)
+[INFO]  ScannerEngine: Sensor JavaScript/TypeScript Coverage [javascript] (done) | time=1069ms
+[INFO]  ScannerEngine: Sensor TextAndSecretsSensor [text]
+[INFO]  ScannerEngine: Available processors: 8
+[INFO]  ScannerEngine: Using 8 threads for analysis.
+[INFO]  ScannerEngine: Start fetching files for the text and secrets analysis
+[INFO]  ScannerEngine: Using Git CLI to retrieve dirty files
+[INFO]  ScannerEngine: Retrieving language associated files and files included via "sonar.text.inclusions" that are tracked by git
+[INFO]  ScannerEngine: Starting the text and secrets analysis
+[INFO]  ScannerEngine: 76 source files to be analyzed for the text and secrets analysis
+[INFO]  ScannerEngine: 76/76 source files have been analyzed for the text and secrets analysis
+[INFO]  ScannerEngine: Sensor TextAndSecretsSensor [text] (done) | time=2702ms
+[INFO]  ScannerEngine: ------------- Run sensors on project
+[INFO]  ScannerEngine: Sensor JaCoCo Aggregate XML Report Importer [jacoco]
+[INFO]  ScannerEngine: Sensor JaCoCo Aggregate XML Report Importer [jacoco] (done) | time=0ms
+[INFO]  ScannerEngine: Sensor JavaScript/TypeScript/CSS analysis [javascript]
+[INFO]  ScannerEngine: Detected os: Windows 11 arch: amd64 alpine: false. Platform: WIN_X64
+[INFO]  ScannerEngine: Deploy location C:\Users\zairi\.sonar\js\node-runtime, tagetRuntime: C:\Users\zairi\.sonar\js\node-runtime\node.exe,  version: C:\Users\zairi\.sonar\js\node-runtime\version.txt
+[INFO]  ScannerEngine: Using embedded Node.js runtime.
+[INFO]  ScannerEngine: Using Node.js executable: 'C:\Users\zairi\.sonar\js\node-runtime\node.exe'.
+[INFO]  ScannerEngine: Memory configuration: OS (16251 MB), Node.js (4288 MB).
+[INFO]  ScannerEngine: gRPC analyze-project server listening on 127.0.0.1:61257
+[INFO]  ScannerEngine: Plugin version: [14.0.0.46108]
+[INFO]  ScannerEngine: Found 0 tsconfig.json file(s): []
+[INFO]  ScannerEngine: 21 source files to be analyzed
+[INFO]  ScannerEngine: Analyzing 19 file(s) using default options [lib: lib.esnext.d.ts, lib.dom.d.ts]
+[INFO]  ScannerEngine: 21/21 source files have been analyzed
+[INFO]  ScannerEngine: Hit the cache for 0 out of 19
+[INFO]  ScannerEngine: Miss the cache for 19 out of 19: ANALYSIS_MODE_INELIGIBLE [19/19]
+[INFO]  ScannerEngine: Sensor JavaScript/TypeScript/CSS analysis [javascript] (done) | time=52821ms
+[INFO]  ScannerEngine: Sensor IaC Project Sensor [iac]
+[INFO]  ScannerEngine: Sensor IaC Project Sensor [iac] (done) | time=2ms
+[INFO]  ScannerEngine: Sensor JavaProjectSensor [java]
+[INFO]  ScannerEngine: Sensor JavaProjectSensor [java] (done) | time=2ms
+[INFO]  ScannerEngine: Sensor Zero Coverage Sensor
+[INFO]  ScannerEngine: Sensor Zero Coverage Sensor (done) | time=4ms
+[INFO]  ScannerEngine: Sensor Java CPD Block Indexer
+[INFO]  ScannerEngine: Sensor Java CPD Block Indexer (done) | time=107ms
+[INFO]  ScannerEngine: ------------- Gather SCA dependencies on project
+[INFO]  ScannerEngine: Dependency analysis skipped
+[INFO]  ScannerEngine: SCM Publisher SCM provider for this project is: git
+[INFO]  ScannerEngine: SCM Publisher 76 source files to be analyzed
+[INFO]  ScannerEngine: SCM Publisher 76/76 source files have been analyzed (done) | time=5411ms
+[INFO]  ScannerEngine: CPD Executor 17 files had no CPD blocks
+[INFO]  ScannerEngine: CPD Executor Calculating CPD for 47 files
+[INFO]  ScannerEngine: CPD Executor CPD calculation finished (done) | time=256ms
+[INFO]  ScannerEngine: SCM revision ID '73e213a68e3899b643c748b9fd22dae78ef0fb97'
+[INFO]  ScannerEngine: Analysis report generated in 612ms, dir size=1.0 MB
+[INFO]  ScannerEngine: Analysis report compressed in 7815ms, zip size=541.3 kB
+[INFO]  ScannerEngine: Analysis report uploaded in 5277ms
+[INFO]  ScannerEngine: ANALYSIS SUCCESSFUL, you can find the results at: http://localhost:9000/dashboard?id=examguard
+[INFO]  ScannerEngine: Note that you will be able to access the updated dashboard once the server has processed the submitted analysis report
+[INFO]  ScannerEngine: More about the report processing at http://localhost:9000/api/ce/task?id=fc547eea-bb46-45b2-befe-d39f13f57e4d
+[INFO]  ScannerEngine: Analysis total time: 2:26.920 min
+[INFO]  ScannerEngine: SonarScanner Engine completed successfully
